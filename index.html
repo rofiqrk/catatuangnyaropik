@@ -423,6 +423,7 @@ let walletFilter = 'all';
 let deferredInstallPrompt = window.__catatUangInstallPrompt || null;
 let swActive = false;
 let selectedDonutCat = null;
+let prevDonutTransforms = {};
 
 /* ---------- util ---------- */
 const $ = id => document.getElementById(id);
@@ -735,20 +736,35 @@ function renderOverview(md){
     $('donutDetail').textContent='Belum ada kategori pengeluaran bulan ini.';
   }else{
     let start=0;
+    const donutTransforms={};
     $('donutSvg').innerHTML=active.map(x=>{
       const frac=x.spent/totalExp;
       const len=active.length===1?C:Math.max(0,frac*C-3);
       const mid=(-90+(start+frac/2)*360)*Math.PI/180;
       const sel=selectedDonutCat===x.cat.id;
-      const dx=sel?(Math.cos(mid)*10).toFixed(1):0, dy=sel?(Math.sin(mid)*10).toFixed(1):0;
+      // Arah keluar = dari pusat lingkaran menuju titik tengah segmen.
+      const dx=sel?Math.round(Math.cos(mid)*14):0, dy=sel?Math.round(Math.sin(mid)*14):0;
+      donutTransforms[x.cat.id]=[dx,dy];
       const dash=`stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${(C*0.25-start*C).toFixed(1)}"`;
-      const seg=`<g class="donut-seg" style="transform:translate(${dx}px,${dy}px)" onclick="selectDonut('${x.cat.id}')">
+      const seg=`<g class="donut-seg" data-cat="${x.cat.id}" style="transform:translate(${dx}px,${dy}px)" onclick="selectDonut('${x.cat.id}')">
         <title>${esc(x.cat.name)}: ${rupiah(x.spent)} (${Math.round(frac*100)}%)</title>
-        <circle cx="74" cy="74" r="${R}" fill="none" stroke="${x.color}" stroke-width="${sel?24:20}" ${dash}/>
+        <circle cx="74" cy="74" r="${R}" fill="none" stroke="${x.color}" stroke-width="20" ${dash}/>
         <circle cx="74" cy="74" r="${R}" fill="none" stroke="transparent" stroke-width="40" ${dash} style="pointer-events:stroke"/>
       </g>`;
       start+=frac; return seg;
     }).join('');
+    if($('donutSvg').querySelectorAll){
+      $('donutSvg').querySelectorAll('.donut-seg').forEach(el=>{
+        const cur=donutTransforms[el.dataset.cat], prev=prevDonutTransforms[el.dataset.cat];
+        if(cur&&prev&&(cur[0]!==prev[0]||cur[1]!==prev[1])&&el.animate){
+          el.animate([
+            {transform:'translate('+prev[0]+'px,'+prev[1]+'px)'},
+            {transform:'translate('+cur[0]+'px,'+cur[1]+'px)'}
+          ],{duration:340,easing:'cubic-bezier(.22,.9,.3,1.2)'});
+        }
+      });
+    }
+    prevDonutTransforms=donutTransforms;
     $('rankList').innerHTML=active.slice(0,6).map(x=>
       `<button type="button" class="r ${selectedDonutCat===x.cat.id?'sel':''}" onclick="selectDonut('${x.cat.id}')">
        <span class="sw" style="background:${x.color}"></span>

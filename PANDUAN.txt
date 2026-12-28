@@ -45,7 +45,7 @@ PWA / INSTAL
 - Ikon PNG 192/512/maskable tertanam sebagai data URI di manifest
   (supaya tetap file teks dan bisa diupload lewat jalur GitHub teks),
   ditambah icons/icon.svg berisi PNG tertanam seperti RoPlanner.
-- sw.js cache catatuang-v18-lingkaran-tema-donut, navigasi network-first,
+- sw.js cache catatuang-v19-donut-keluar, navigasi network-first,
   precache index, manifest, ikon, vendor/app.css.
 - beforeinstallprompt ditangkap sejak head.
 
