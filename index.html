@@ -223,8 +223,8 @@
     </div>
 
     <div class="voicebar">
-      <button type="button" class="btn ghost" id="voiceBtn" onclick="toggleVoice()">🎙 Catat suara</button>
-      <button type="button" class="btn ghost" onclick="triggerReceipt()">🧾 Pindai struk</button>
+      <button type="button" class="btn ghost" id="voiceBtn" onclick="toggleVoice()">Catat suara</button>
+      <button type="button" class="btn ghost" onclick="triggerReceipt()">Pindai struk</button>
     </div>
     <div class="status hidden" id="sheetStatus"></div>
 
@@ -1030,7 +1030,7 @@ function startVoice(){
   const st=$('sheetStatus'); st.classList.remove('hidden');
   if(!SR){ st.textContent='Browser ini belum mendukung catat suara. Coba Chrome di Android, atau isi manual ya.'; return; }
   recognition=new SR(); recognition.lang='id-ID'; recognition.interimResults=true;
-  listening=true; $('voiceBtn').textContent='⏹ Berhenti mendengarkan…';
+  listening=true; $('voiceBtn').textContent='Berhenti mendengarkan…';
   st.textContent='Mendengarkan… contoh: "makan nasi ayam lima belas ribu tunai"';
   let finalText='';
   recognition.onresult=e=>{
@@ -1040,7 +1040,7 @@ function startVoice(){
   };
   recognition.onerror=()=>{ st.textContent='Suara tidak tertangkap. Coba lagi atau isi manual.'; };
   recognition.onend=()=>{
-    listening=false; $('voiceBtn').textContent='🎙 Catat suara';
+    listening=false; $('voiceBtn').textContent='Catat suara';
     const raw=finalText.trim();
     if(!raw) return;
     const p=parseVoice(raw);

@@ -1,8 +1,9 @@
 CATATUANG — APLIKASI BARU (UI/UX BARU, FITUR SAMA)
 
 Ini web app yang dibangun ulang dari nol dengan tampilan baru:
-kertas hangat, teal pekat, aksen koral/amber, navigasi bawah berbentuk
-pill melayang, dan donut pengeluaran SVG. Fiturnya sama dengan aplikasi
+warna flat yang tenang, teal pekat dengan aksen koral seperlunya,
+tipografi dan spasi konsisten, tanpa gradien berlebihan dan tanpa
+emoji sebagai ikon. Fiturnya sama dengan aplikasi
 sebelumnya: 4 tab (Transaksi, Anggaran, Ringkasan, Dompet), saldo awal
 dompet, transaksi pemasukan/pengeluaran/transfer, kategori anggaran,
 insight keuangan, target vs realisasi, tambah/edit/hapus anggaran,
@@ -42,7 +43,7 @@ PWA / INSTAL
 - Ikon PNG 192/512/maskable tertanam sebagai data URI di manifest
   (supaya tetap file teks dan bisa diupload lewat jalur GitHub teks),
   ditambah icons/icon.svg berisi PNG tertanam seperti RoPlanner.
-- sw.js cache catatuang-v15-ui-baru, navigasi network-first,
+- sw.js cache catatuang-v16-desain-rapi, navigasi network-first,
   precache index, manifest, ikon, vendor/app.css.
 - beforeinstallprompt ditangkap sejak head.
 
