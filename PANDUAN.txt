@@ -1,0 +1,54 @@
+CATATUANG PWA — PANDUAN DEPLOY & INSTAL
+
+Struktur file (mirip PWA-roplanner):
+  index.html
+  manifest.webmanifest
+  sw.js
+  icons/icon.svg
+  icons/icon-192.png
+  icons/icon-512.png
+  icons/icon-maskable-512.png
+  icons/apple-touch-icon.png
+  PANDUAN.txt (file ini, opsional)
+
+LANGKAH DEPLOY DI REPO rofiqrk/catatuangnyaropik (untuk Ode):
+1. Hapus file lama: index.html, sw.js, dan manifest.json.
+   PENTING: manifest.json lama harus dihapus, diganti manifest.webmanifest.
+2. Upload semua file di atas dengan struktur folder yang sama
+   (file ikon masuk folder icons/).
+3. Tunggu GitHub Pages selesai deploy, lalu buka
+   https://rofiqrk.github.io/catatuangnyaropik/
+   dan pastikan manifest.webmanifest + icons/icon-512.png bisa diakses (200).
+4. Sampaikan URL final ke Ropik.
+
+YANG BERUBAH DARI VERSI SEBELUMNYA:
+- Ikon manifest sekarang PNG asli 192x192, 512x512, dan maskable 512x512
+  (sebelumnya hanya icon.svg berisi PNG tertanam — Chrome di sebagian HP
+  tidak menghitungnya sebagai ikon installable, sehingga yang muncul hanya
+  shortcut berlencana Chrome). icon.svg tetap disertakan seperti RoPlanner.
+- Manifest diganti nama jadi manifest.webmanifest seperti RoPlanner,
+  id/start_url/scope "./", display "standalone", short_name "CatatUang",
+  theme_color disamakan dengan meta theme-color (#12B886).
+- Service worker versi baru (catatuang-v14-installable-png-icons),
+  navigasi network-first seperti RoPlanner supaya tidak terjebak
+  index.html lama dari cache, precache memakai Promise.allSettled.
+- Registrasi service worker + auto-update meniru RoPlanner, dan
+  beforeinstallprompt ditangkap sejak <head> supaya tombol "Instal" muncul.
+- Nama tampilan: CatatUang. Kunci localStorage TIDAK diubah:
+  bukukas_mahasiswa_v1 dan bukukas_spendee_v1 tetap dipakai,
+  jadi data catatan uang lama tetap terbaca.
+
+CARA INSTAL SETELAH DEPLOY (untuk Ropik, Android/Chrome):
+1. Hapus dulu shortcut CatatUang/BukuKas lama dari layar utama
+   (shortcut lama berlencana Chrome akan menghalangi instalasi baru).
+2. JANGAN hapus data situs / clear site data di Chrome —
+   itu akan menghapus catatan uang di localStorage.
+3. Buka https://rofiqrk.github.io/catatuangnyaropik/ di Chrome,
+   tunggu halaman termuat penuh beberapa detik (service worker baru aktif,
+   halaman mungkin memuat ulang sendiri sekali).
+4. Ketuk tombol "Instal" di aplikasi bila muncul, atau menu titik tiga (⋮)
+   > "Instal aplikasi".
+5. Hasilnya aplikasi standalone bernama CatatUang, tanpa bilah alamat
+   dan tanpa lencana Chrome.
+
+Catatan: setelah mengubah berkas apa pun, naikkan nama CACHE di sw.js.
