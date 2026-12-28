@@ -1,5 +1,5 @@
 // Naikkan versi CACHE setiap kali ada berkas yang diubah, agar pengguna mendapat versi baru
-const CACHE = 'catatuang-v16-desain-rapi';
+const CACHE = 'catatuang-v17-tabung-anggaran';
 const ASSETS = [
   "./",
   "index.html",

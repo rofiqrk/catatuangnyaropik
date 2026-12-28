@@ -91,11 +91,31 @@
         </div>
         <button type="button" class="btn small" onclick="openBudgetModal()">+ Kategori</button>
       </div>
-      <div style="display:flex;align-items:flex-end;gap:12px;margin-top:16px">
-        <div class="bigpct num" id="budgetPct">0%</div>
-        <div style="padding-bottom:5px">
-          <b class="num" id="budgetSpent">Rp0</b>
-          <div class="sub" id="budgetLimit" style="margin:2px 0 0">dari Rp0</div>
+      <div class="budget-hero">
+        <svg class="tank" viewBox="0 0 72 118" role="img" aria-label="Tabung anggaran">
+          <title id="tankTitle">Anggaran terpakai 0%</title>
+          <defs>
+            <clipPath id="tankClip"><rect x="12" y="14" width="48" height="96" rx="13"/></clipPath>
+          </defs>
+          <rect x="24" y="4" width="24" height="7" rx="3.5" fill="#07332F"/>
+          <rect x="12" y="14" width="48" height="96" rx="13" fill="#F1EDE3"/>
+          <g clip-path="url(#tankClip)">
+            <g id="tankLiquid" transform="translate(0 96)">
+              <path id="tankWave" d="M12 20 Q24 14 36 20 T60 20 V110 H12 Z" fill="#0B7A67"/>
+              <rect id="tankBody" x="12" y="20" width="48" height="90" fill="#0B7A67"/>
+            </g>
+            <g stroke="#07332F" stroke-opacity=".28" stroke-width="1.6" stroke-linecap="round">
+              <line x1="50" y1="38" x2="57" y2="38"/>
+              <line x1="50" y1="62" x2="57" y2="62"/>
+              <line x1="50" y1="86" x2="57" y2="86"/>
+            </g>
+          </g>
+          <rect x="12" y="14" width="48" height="96" rx="13" fill="none" stroke="#0B4A42" stroke-width="2.5"/>
+        </svg>
+        <div>
+          <div class="bigpct num" id="budgetPct">0%</div>
+          <b class="num" id="budgetSpent" style="display:block;margin-top:8px">Rp0</b>
+          <div class="sub" id="budgetLimit" style="margin:3px 0 0">dari Rp0</div>
         </div>
       </div>
       <div class="bar" id="budgetBar"><i style="width:0%"></i></div>
@@ -628,6 +648,16 @@ function renderBudgets(md){
   const bar=$('budgetBar');
   bar.className='bar'+(ratio>100?' over':ratio>=75?' warn':'');
   bar.firstElementChild.style.width=Math.min(100,ratio)+'%';
+  // Tabung cairan: tinggi isi = persentase terpakai (maks. penuh di 100%)
+  const fillPct=Math.max(0,Math.min(100,ratio));
+  const liquidColor=ratio>100?'#F0654A':ratio>=75?'#E8930C':'#0B7A67';
+  const tank=$('tankLiquid');
+  if(tank){
+    tank.setAttribute('transform','translate(0 '+(96-fillPct*0.96).toFixed(1)+')');
+    $('tankWave').setAttribute('fill',liquidColor);
+    $('tankBody').setAttribute('fill',liquidColor);
+    $('tankTitle').textContent='Anggaran terpakai '+Math.round(ratio)+'%';
+  }
   $('budgetRemaining').textContent=rem>=0?('Sisa anggaran '+rupiah(rem)):('Melebihi anggaran '+rupiah(-rem));
   $('budgetRemaining').style.color=rem<0?'#B63A26':'';
   const safe=$('budgetSafe');
