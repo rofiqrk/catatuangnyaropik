@@ -1,8 +1,9 @@
-const CACHE_NAME = 'bukukas-mahasiswa-v12-fix';
+const CACHE_NAME = 'catatuang-v13-rename-installable';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icons/icon.svg'
 ];
 
 self.addEventListener('install', (event) => {

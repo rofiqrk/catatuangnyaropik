@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>BukuKas — Pengelola Uang Bulanan Mahasiswa</title>
+    <title>CatatUang — Pengelola Uang Bulanan Mahasiswa</title>
     <!-- Metadata & Integrasi Progressive Web App (PWA) -->
     <link rel="manifest" href="./manifest.json">
     <meta name="theme-color" content="#12B886">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="BukuKas">
+    <meta name="apple-mobile-web-app-title" content="CatatUang">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bgGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2319A974'/%3E%3Cstop offset='100%25' stop-color='%23084C41'/%3E%3C/linearGradient%3E%3ClinearGradient id='coinGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FFE066'/%3E%3Cstop offset='100%25' stop-color='%23F59F00'/%3E%3C/linearGradient%3E%3ClinearGradient id='leafGrad' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%2351CF66'/%3E%3Cstop offset='100%25' stop-color='%23C0EB75'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='116' fill='url(%23bgGrad)'/%3E%3Cpath d='M328 246 L396 178 L368 156 L444 140 L428 216 L402 194 L344 268 Z' fill='%2320C997' opacity='0.55'/%3E%3Crect x='98' y='158' width='44' height='16' rx='8' transform='rotate(34 98 158)' fill='%23FCC419'/%3E%3Crect x='132' y='128' width='44' height='16' rx='8' transform='rotate(62 132 128)' fill='%23FCC419'/%3E%3Cpath d='M266 196 C266 142 308 98 368 96 C370 154 330 196 266 196 Z' fill='url(%23leafGrad)'/%3E%3Cpath d='M264 198 C256 154 224 130 186 132 C192 172 224 198 264 198 Z' fill='%238CE99A'/%3E%3Crect x='158' y='184' width='164' height='92' rx='22' transform='rotate(14 158 184)' fill='%2351CF66'/%3E%3Crect x='116' y='206' width='242' height='186' rx='46' fill='%23FFFFFF'/%3E%3Cpath d='M162 392 H312 C338 392 358 372 358 346 V292 C286 318 214 352 146 388 C151 391 156 392 162 392 Z' fill='%23D0E2F2' opacity='0.75'/%3E%3Crect x='272' y='254' width='104' height='68' rx='34' fill='%23063F44'/%3E%3Ccircle cx='306' cy='288' r='13' fill='%23FFFFFF'/%3E%3Ccircle cx='358' cy='356' r='58' fill='%23E67700'/%3E%3Ccircle cx='352' cy='350' r='58' fill='url(%23coinGrad)'/%3E%3Ccircle cx='352' cy='350' r='44' fill='none' stroke='%23FFF3BF' stroke-width='4' opacity='0.7'/%3E%3Ctext x='352' y='367' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='46' fill='%23B45309'%3ERp%3C/text%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bgGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2319A974'/%3E%3Cstop offset='100%25' stop-color='%23084C41'/%3E%3C/linearGradient%3E%3ClinearGradient id='coinGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23FFE066'/%3E%3Cstop offset='100%25' stop-color='%23F59F00'/%3E%3C/linearGradient%3E%3ClinearGradient id='leafGrad' x1='0%25' y1='100%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='%2351CF66'/%3E%3Cstop offset='100%25' stop-color='%23C0EB75'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='116' fill='url(%23bgGrad)'/%3E%3Cpath d='M328 246 L396 178 L368 156 L444 140 L428 216 L402 194 L344 268 Z' fill='%2320C997' opacity='0.55'/%3E%3Crect x='98' y='158' width='44' height='16' rx='8' transform='rotate(34 98 158)' fill='%23FCC419'/%3E%3Crect x='132' y='128' width='44' height='16' rx='8' transform='rotate(62 132 128)' fill='%23FCC419'/%3E%3Cpath d='M266 196 C266 142 308 98 368 96 C370 154 330 196 266 196 Z' fill='url(%23leafGrad)'/%3E%3Cpath d='M264 198 C256 154 224 130 186 132 C192 172 224 198 264 198 Z' fill='%238CE99A'/%3E%3Crect x='158' y='184' width='164' height='92' rx='22' transform='rotate(14 158 184)' fill='%2351CF66'/%3E%3Crect x='116' y='206' width='242' height='186' rx='46' fill='%23FFFFFF'/%3E%3Cpath d='M162 392 H312 C338 392 358 372 358 346 V292 C286 318 214 352 146 388 C151 391 156 392 162 392 Z' fill='%23D0E2F2' opacity='0.75'/%3E%3Crect x='272' y='254' width='104' height='68' rx='34' fill='%23063F44'/%3E%3Ccircle cx='306' cy='288' r='13' fill='%23FFFFFF'/%3E%3Ccircle cx='358' cy='356' r='58' fill='%23E67700'/%3E%3Ccircle cx='352' cy='350' r='58' fill='url(%23coinGrad)'/%3E%3Ccircle cx='352' cy='350' r='44' fill='none' stroke='%23FFF3BF' stroke-width='4' opacity='0.7'/%3E%3Ctext x='352' y='367' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='46' fill='%23B45309'%3ERp%3C/text%3E%3C/svg%3E">
     <!-- Tailwind CSS CDN -->
@@ -141,7 +141,7 @@
                     <p class="text-[11px] text-muted mt-1.5">Nama ini akan tampil di samping ikon dompet emerald pada bilah atas aplikasi.</p>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5 pt-1">
-                    <button type="button" onclick="resetAppNameDefault()" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Reset ke BukuKas</button>
+                    <button type="button" onclick="resetAppNameDefault()" class="py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">Reset ke CatatUang</button>
                     <button type="submit" class="py-3 rounded-2xl bg-spendee hover:bg-spendee-dark text-white font-bold text-xs shadow-md shadow-spendee/25 transition">Simpan Nama</button>
                 </div>
             </form>
@@ -463,7 +463,7 @@
                             </svg>
                         </div>
                         <div class="min-w-0 flex items-center gap-1">
-                            <span id="headerAppName" class="text-sm font-extrabold text-ink tracking-tight truncate max-w-[115px] sm:max-w-[140px]">BukuKas</span>
+                            <span id="headerAppName" class="text-sm font-extrabold text-ink tracking-tight truncate max-w-[115px] sm:max-w-[140px]">CatatUang</span>
                             <svg class="w-3 h-3 text-muted group-hover:text-spendee shrink-0 transition" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                         </div>
                     </button>
@@ -838,7 +838,7 @@
     <script>
         /**
          * ============================================================================
-         * BUKUKAS MAHASISWA — PENGELOLA UANG BULANAN (PWA)
+         * CATATUANG — PENGELOLA UANG BULANAN (PWA)
          * Fitur Lengkap:
          * 1. Ikon vektor segaris berwarna (casual colored line-art SVG).
          * 2. Tabung bundar animasi cairan anggaran + sisa aman harian.
@@ -1019,7 +1019,7 @@
                 tunai: 0
             },
             meta: {
-                appName: 'BukuKas',
+                appName: 'CatatUang',
                 firstUsedAt: Date.now(),
                 lastBackupDate: null
             }
@@ -1091,7 +1091,7 @@
         }
 
         function applyCustomAppNameUI() {
-            const name = (appData.meta?.appName || 'BukuKas').trim() || 'BukuKas';
+            const name = (appData.meta?.appName || 'CatatUang').trim() || 'CatatUang';
 
             const headerNameEl = document.getElementById('headerAppName');
             const settingsInputEl = document.getElementById('settingsAppNameInput');
@@ -1152,7 +1152,7 @@
                     tunai: Number(parsed?.wallets?.tunai) || 0
                 };
                 appData.meta = {
-                    appName: parsed?.meta?.appName || 'BukuKas',
+                    appName: parsed?.meta?.appName || 'CatatUang',
                     firstUsedAt: parsed?.meta?.firstUsedAt || Date.now(),
                     lastBackupDate: parsed?.meta?.lastBackupDate || null
                 };
@@ -1287,7 +1287,7 @@
         function openRenameAppModal() {
             const modal = document.getElementById('renameAppModal');
             const input = document.getElementById('modalAppNameInput');
-            input.value = appData.meta?.appName || 'BukuKas';
+            input.value = appData.meta?.appName || 'CatatUang';
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             setTimeout(() => input.focus(), 100);
@@ -1312,11 +1312,11 @@
         }
 
         function resetAppNameDefault() {
-            appData.meta.appName = 'BukuKas';
+            appData.meta.appName = 'CatatUang';
             saveToStorage();
             applyCustomAppNameUI();
             closeRenameAppModal();
-            showToast('Nama aplikasi dikembalikan ke "BukuKas".', 'info');
+            showToast('Nama aplikasi dikembalikan ke "CatatUang".', 'info');
         }
 
         // ============================================================================
@@ -3333,9 +3333,9 @@
             try {
                 appData.meta.lastBackupDate = Date.now();
                 saveToStorage();
-                const safeAppFileName = (appData.meta?.appName || 'BukuKas').replace(/[^a-zA-Z0-9_-]/g, '_');
+                const safeAppFileName = (appData.meta?.appName || 'CatatUang').replace(/[^a-zA-Z0-9_-]/g, '_');
                 const payload = {
-                    app: appData.meta?.appName || 'BukuKas Mahasiswa',
+                    app: appData.meta?.appName || 'CatatUang',
                     version: '2.5',
                     exportedAt: new Date().toISOString(),
                     data: appData
@@ -3374,7 +3374,7 @@
                                 months: importedMonths,
                                 wallets: parsed?.data?.wallets || parsed?.wallets || { rekening: 0, ewallet: 0, tunai: 0 },
                                 meta: {
-                                    appName: parsed?.data?.meta?.appName || appData.meta?.appName || 'BukuKas',
+                                    appName: parsed?.data?.meta?.appName || appData.meta?.appName || 'CatatUang',
                                     firstUsedAt: parsed?.data?.meta?.firstUsedAt || Date.now(),
                                     lastBackupDate: Date.now()
                                 }
@@ -3396,7 +3396,7 @@
 
         function exportTransactionsCSV() {
             const monthData = ensureMonthData(activeMonth);
-            const appTitle = (appData.meta?.appName || 'BukuKas').trim() || 'BukuKas';
+            const appTitle = (appData.meta?.appName || 'CatatUang').trim() || 'CatatUang';
             const periodLabel = formatMonthIndo(activeMonth);
             const printedAt = new Date().toLocaleString('id-ID', {
                 day: '2-digit',
@@ -3656,7 +3656,7 @@
                 'Hapus Semua Data?',
                 'Seluruh transaksi, anggaran, dan saldo dompet akan dihapus permanen.',
                 () => {
-                    const savedName = appData.meta?.appName || 'BukuKas';
+                    const savedName = appData.meta?.appName || 'CatatUang';
                     appData = {
                         months: {},
                         wallets: { rekening: 0, ewallet: 0, tunai: 0 },
