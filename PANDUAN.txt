@@ -1,54 +1,69 @@
-CATATUANG PWA — PANDUAN DEPLOY & INSTAL
+CATATUANG — APLIKASI BARU (UI/UX BARU, FITUR SAMA)
 
-Struktur file (mirip PWA-roplanner):
+Ini web app yang dibangun ulang dari nol dengan tampilan baru:
+kertas hangat, teal pekat, aksen koral/amber, navigasi bawah berbentuk
+pill melayang, dan donut pengeluaran SVG. Fiturnya sama dengan aplikasi
+sebelumnya: 4 tab (Transaksi, Anggaran, Ringkasan, Dompet), saldo awal
+dompet, transaksi pemasukan/pengeluaran/transfer, kategori anggaran,
+insight keuangan, target vs realisasi, tambah/edit/hapus anggaran,
+catat suara, pindai struk, backup JSON, laporan CSV 4 bagian,
+data contoh, reset data, dan instal ke layar utama.
+
+Struktur file (semua teks UTF-8, tanpa file biner):
   index.html
   manifest.webmanifest
   sw.js
   icons/icon.svg
-  icons/icon-192.png
-  icons/icon-512.png
-  icons/icon-maskable-512.png
-  icons/apple-touch-icon.png
-  PANDUAN.txt (file ini, opsional)
+  vendor/app.css
+  PANDUAN.txt
 
-LANGKAH DEPLOY DI REPO rofiqrk/catatuangnyaropik (untuk Ode):
-1. Hapus file lama: index.html, sw.js, dan manifest.json.
-   PENTING: manifest.json lama harus dihapus, diganti manifest.webmanifest.
-2. Upload semua file di atas dengan struktur folder yang sama
-   (file ikon masuk folder icons/).
-3. Tunggu GitHub Pages selesai deploy, lalu buka
-   https://rofiqrk.github.io/catatuangnyaropik/
-   dan pastikan manifest.webmanifest + icons/icon-512.png bisa diakses (200).
+NAMA APLIKASI
+Nama selalu CatatUang. Aplikasi lama punya fitur ubah nama, dan nama yang
+tersimpan di data pengguna menimpa tampilan. Di aplikasi baru fitur ubah
+nama dihapus dan meta.appName dari data lama diabaikan (selalu ditulis
+ulang menjadi "CatatUang"), jadi nama tidak akan berubah lagi.
+
+DATA LAMA TETAP TERBACA
+Skema data tidak diubah sama sekali:
+  localStorage bukukas_mahasiswa_v1
+  (cadangan dibaca juga: bukukas_spendee_v1, dompetsaku_v1)
+  { months: { "YYYY-MM": { categories: [{id,name,emoji,limit}],
+                           transactions: [{id,type,amount,date,note,createdAt,
+                                           categoryId / incomeCategoryId+incomeSource,
+                                           wallet, fromWallet, toWallet}] } },
+    wallets: { rekening, ewallet, tunai },
+    meta: { appName, firstUsedAt, lastBackupDate } }
+Data yang ditulis aplikasi baru juga memakai skema yang sama, jadi aman
+bolak-balik. JANGAN clear site data di Chrome, itu menghapus catatan.
+
+PWA / INSTAL
+- manifest.webmanifest: name/short_name CatatUang, display standalone,
+  id/start_url/scope "./", theme #07332F, background #FFF7EA.
+- Ikon PNG 192/512/maskable tertanam sebagai data URI di manifest
+  (supaya tetap file teks dan bisa diupload lewat jalur GitHub teks),
+  ditambah icons/icon.svg berisi PNG tertanam seperti RoPlanner.
+- sw.js cache catatuang-v15-ui-baru, navigasi network-first,
+  precache index, manifest, ikon, vendor/app.css.
+- beforeinstallprompt ditangkap sejak head.
+
+LANGKAH DEPLOY (untuk Ode) DI REPO rofiqrk/catatuangnyaropik:
+1. Hapus isi repo lama: index.html, sw.js, manifest.json (dan
+   manifest.webmanifest/icons/vendor versi sebelumnya bila ada).
+2. Upload semua file di atas dengan struktur folder yang sama.
+   Semua file teks UTF-8, tidak ada biner yang perlu diupload terpisah.
+3. Tunggu GitHub Pages deploy, cek https://rofiqrk.github.io/catatuangnyaropik/
+   beserta manifest.webmanifest, sw.js, icons/icon.svg, vendor/app.css.
 4. Sampaikan URL final ke Ropik.
 
-YANG BERUBAH DARI VERSI SEBELUMNYA:
-- Ikon manifest sekarang PNG asli 192x192, 512x512, dan maskable 512x512
-  (sebelumnya hanya icon.svg berisi PNG tertanam — Chrome di sebagian HP
-  tidak menghitungnya sebagai ikon installable, sehingga yang muncul hanya
-  shortcut berlencana Chrome). icon.svg tetap disertakan seperti RoPlanner.
-- Manifest diganti nama jadi manifest.webmanifest seperti RoPlanner,
-  id/start_url/scope "./", display "standalone", short_name "CatatUang",
-  theme_color disamakan dengan meta theme-color (#12B886).
-- Service worker versi baru (catatuang-v14-installable-png-icons),
-  navigasi network-first seperti RoPlanner supaya tidak terjebak
-  index.html lama dari cache, precache memakai Promise.allSettled.
-- Registrasi service worker + auto-update meniru RoPlanner, dan
-  beforeinstallprompt ditangkap sejak <head> supaya tombol "Instal" muncul.
-- Nama tampilan: CatatUang. Kunci localStorage TIDAK diubah:
-  bukukas_mahasiswa_v1 dan bukukas_spendee_v1 tetap dipakai,
-  jadi data catatan uang lama tetap terbaca.
+CARA INSTAL ULANG (untuk Ropik):
+1. Hapus shortcut/aplikasi CatatUang lama dari layar utama.
+2. Jangan hapus data situs / clear site data.
+3. Buka URL di Chrome, tunggu beberapa detik (halaman mungkin memuat
+   ulang sekali saat service worker baru aktif), data lama langsung tampil.
+4. Menu titik tiga (⋮) > Instal aplikasi, atau tombol Instal di aplikasi.
+   Hasilnya aplikasi standalone bernama CatatUang, tanpa lencana Chrome.
 
-CARA INSTAL SETELAH DEPLOY (untuk Ropik, Android/Chrome):
-1. Hapus dulu shortcut CatatUang/BukuKas lama dari layar utama
-   (shortcut lama berlencana Chrome akan menghalangi instalasi baru).
-2. JANGAN hapus data situs / clear site data di Chrome —
-   itu akan menghapus catatan uang di localStorage.
-3. Buka https://rofiqrk.github.io/catatuangnyaropik/ di Chrome,
-   tunggu halaman termuat penuh beberapa detik (service worker baru aktif,
-   halaman mungkin memuat ulang sendiri sekali).
-4. Ketuk tombol "Instal" di aplikasi bila muncul, atau menu titik tiga (⋮)
-   > "Instal aplikasi".
-5. Hasilnya aplikasi standalone bernama CatatUang, tanpa bilah alamat
-   dan tanpa lencana Chrome.
-
-Catatan: setelah mengubah berkas apa pun, naikkan nama CACHE di sw.js.
+Catatan: catat suara butuh Chrome (Web Speech API) dan pindai struk
+memuat Tesseract.js dari CDN saat pertama dipakai, jadi keduanya butuh
+internet; fitur lain berjalan offline setelah terpasang.
+Setelah mengubah berkas apa pun, naikkan nama CACHE di sw.js.
