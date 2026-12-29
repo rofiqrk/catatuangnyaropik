@@ -45,7 +45,7 @@ PWA / INSTAL
 - Ikon PNG 192/512/maskable tertanam sebagai data URI di manifest
   (supaya tetap file teks dan bisa diupload lewat jalur GitHub teks),
   ditambah icons/icon.svg berisi PNG tertanam seperti RoPlanner.
-- sw.js cache catatuang-v19-donut-keluar, navigasi network-first,
+- sw.js cache catatuang-v20-redesign-bukukas, navigasi network-first,
   precache index, manifest, ikon, vendor/app.css.
 - beforeinstallprompt ditangkap sejak head.
 
@@ -70,3 +70,5 @@ Catatan: catat suara butuh Chrome (Web Speech API) dan pindai struk
 memuat Tesseract.js dari CDN saat pertama dipakai, jadi keduanya butuh
 internet; fitur lain berjalan offline setelah terpasang.
 Setelah mengubah berkas apa pun, naikkan nama CACHE di sw.js.
+
+Catatan v20: tampilan diperbarui (gaya buku kas, flat, navigasi bawah menempel). Semua tombol dan fungsi sama seperti v19, data dan localStorage key tidak berubah. Jangan clear site data.

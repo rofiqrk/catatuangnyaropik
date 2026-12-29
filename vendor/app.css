@@ -201,3 +201,103 @@ label.flabel{display:block;font-size:11px;font-weight:800;color:var(--muted);tex
 .toast.error{background:#B63A26}
 @media (max-width:430px){#connPill{display:none}}
 @media (max-width:380px){.hero .amount{font-size:31px}.donutwrap{flex-direction:column}.catgrid{grid-template-columns:repeat(3,1fr)}.vesselwrap,.vessel{width:104px;height:104px}}
+
+/* ===== v20 redesign: buku kas mahasiswa, flat dan berkarakter =====
+   Hanya lapisan tampilan. Struktur, tombol, dan fungsi tidak berubah. */
+:root{
+  --paper:#F3EFE6; --paper2:#E9E2D2; --card:#FFFCF5; --ink:#17352E; --ink2:#14532D;
+  --muted:#68766C; --line:#DDD3BC; --teal:#0E7A5F; --teal-bright:#159A78;
+  --coral:#D94F30; --coral-soft:#FBE3DA; --amber:#C98A12; --amber-soft:#F7E8C3;
+  --green-soft:#E0EFE3; --track:#E7DFC9; --solid:#17352E; --on-solid:#F7F2E4;
+  --radius:14px;
+}
+:root[data-theme="dark"]{
+  --paper:#101A16; --paper2:#1D2B24; --card:#18241E; --ink:#EDE8D8; --ink2:#A9D8BC;
+  --muted:#9AA79B; --line:#2E4036; --teal:#2FA37E; --teal-bright:#3DBE93;
+  --coral:#F0765A; --coral-soft:#3A2620; --amber:#E3AC3C; --amber-soft:#38301C;
+  --green-soft:#1C3528; --track:#26362C; --solid:#EDE8D8; --on-solid:#14211B;
+}
+body{letter-spacing:.002em}
+.wrap{padding:20px 16px 124px}
+/* Brand seperti kop buku kas */
+.brand img{border-radius:8px;border:1px solid var(--line)}
+.brand h1{font-family:Georgia,"Times New Roman",serif;font-size:23px;font-weight:700;letter-spacing:0}
+.brand h1 span{color:var(--teal)}
+.brand p{text-transform:uppercase;letter-spacing:.09em;font-size:10px}
+.pill{border-radius:8px;font-weight:700}
+.monthbar{border-top:2px solid var(--ink);border-bottom:1px solid var(--line);padding:10px 2px;margin:20px 0 14px}
+.monthnav button{border-radius:8px;background:transparent}
+.monthnav .monthbtn{font-weight:800}
+/* Saldo: panel hijau pekat dengan garis kunyit, angka serif buku besar */
+.hero{background:#17352E;border-radius:14px;padding:20px;border-left:6px solid #E3AC3C}
+.hero .cap{text-transform:uppercase;letter-spacing:.09em;font-size:10.5px;font-weight:700;color:#C9D8C9}
+.hero .amount{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(27px,8.4vw,36px);letter-spacing:0;overflow-wrap:anywhere;line-height:1.15}
+.hero .sub{color:#D8E2D2}
+.hero-stat{background:transparent;border:0;border-top:1px solid rgba(247,242,228,.28);border-radius:0;padding:10px 2px 0}
+.hero-stat small{color:#E3AC3C}
+.hero-stat b{overflow-wrap:anywhere;font-size:15px}
+.chip{border-radius:8px;border-width:1px;font-weight:700}
+.chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+/* Kartu datar bergaris, judul bagian seperti label arsip */
+.card{border-radius:14px;padding:18px 16px}
+.card h2{font-size:12.5px;text-transform:uppercase;letter-spacing:.07em}
+.card .sub{font-weight:500}
+.btn{border-radius:10px;font-weight:700}
+.btn.ghost{border:1px solid var(--line)}
+.field{border-radius:10px;border-width:1px;font-weight:500}
+.field:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--green-soft)}
+/* Baris transaksi seperti baris buku kas */
+.dayhead{border-bottom:1px solid var(--line);padding-bottom:6px;margin:22px 2px 10px}
+.tx{border-radius:10px;padding:12px}
+.tx .ic,.budget .ic,.wallet .ic,.catbtn .ic,.iconpick .ic{border-radius:9px}
+.tx .amt{max-width:40%;text-align:right;overflow-wrap:anywhere;white-space:normal}
+.budget{border-bottom:1px solid var(--line)}
+.tag{border-radius:6px}
+.bar,.track{height:9px;border-radius:4px}
+.bar>i,.track>i{border-radius:4px}
+.insight .box{border-radius:10px;background:var(--paper)}
+.insight b{overflow-wrap:anywhere}
+.donut-detail{border-radius:10px;background:var(--paper)}
+.donut .center b{overflow-wrap:anywhere;font-size:15px}
+.rank .r{border-radius:8px}
+.rank .r.sel{background:var(--green-soft)}
+.wallet{border-radius:12px;flex-wrap:wrap}
+.wallet .bal{margin-left:auto;overflow-wrap:anywhere;text-align:right;max-width:46%}
+.vessel-outline{stroke:var(--ink);stroke-width:2.5}
+/* Navigasi bawah menempel penuh, bukan pil melayang */
+.nav{left:0;right:0;transform:none;bottom:0;width:100%;max-width:520px;margin:0 auto;
+  background:var(--card);border-top:1px solid var(--line);border-radius:0;
+  padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+.nav button{color:var(--muted);border-radius:8px;padding:11px 2px;font-weight:700}
+.nav button.on{background:transparent;color:var(--teal);box-shadow:inset 0 -3px 0 var(--teal)}
+.fab{border-radius:50%;bottom:calc(84px + env(safe-area-inset-bottom));border:2px solid var(--card)}
+/* Sheet dan kontrol */
+.sheet{border-radius:18px 18px 0 0}
+.modes{border-radius:12px}
+.modes button{border-radius:9px}
+.amountbox{border-radius:14px;border-width:1px}
+.amountrow input{min-width:0;font-family:Georgia,"Times New Roman",serif}
+.quick button{border-radius:8px}
+.catbtn{border-radius:12px;overflow-wrap:anywhere}
+.catbtn.on{border-color:var(--teal)}
+.wchips button{border-radius:10px;overflow-wrap:anywhere}
+.iconpick button{border-radius:10px}
+.status{border-radius:10px}
+.toast{border-radius:10px}
+/* Harden: data terburuk di layar sempit */
+.tools{grid-template-columns:minmax(0,1fr) 128px}
+.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.insight{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.budget .mid b,.wallet .mid b{overflow-wrap:anywhere}
+.vsrow .lab{gap:10px}
+.vsrow .lab span{overflow-wrap:anywhere}
+@media (max-width:380px){
+  .tools{grid-template-columns:minmax(0,1fr)}
+  .budget{flex-wrap:wrap}
+  .budget .acts{flex-direction:row;align-items:center;margin-left:58px}
+  .donutwrap{gap:10px}
+  .rank{width:100%}
+  .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .nav button{font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){.sheet,.toast{animation:none}.btn:active,.fab:active{transform:none}}
