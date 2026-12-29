@@ -86,3 +86,5 @@ v25: animasi terasa aplikasi dari reel referensi: sticky header, scroll snap chi
 v26: bottom navigation kini ikon saja untuk tab tidak aktif; tab yang disentuh melebar menampilkan ikon dan tulisan keterangan. Navigasi dipisahkan dari layar dengan pita hijau pekat bergaris kunyit di atasnya. Tombol + tambah transaksi menjadi floating action button melayang dengan bayangan di atas navigasi. Fungsi dan data tidak berubah. Jangan clear site data.
 
 v27: baris transaksi bisa di-swipe to dismiss ke kiri atau kanan untuk menghapus; latar merah bertuliskan Hapus muncul di belakang baris dan menggelap saat geseran cukup jauh, lalu muncul konfirmasi hapus yang sama seperti tombol silang. Batal pada konfirmasi mengembalikan barisnya. Fungsi lain dan data tidak berubah. Jangan clear site data.
+
+v28: tombol silang pada baris transaksi dihilangkan, menghapus kini lewat swipe to dismiss. Perbaikan animasi masuk yang menimpa transform geseran sehingga swipe sebelumnya tidak terlihat bergerak. Data tidak berubah. Jangan clear site data.

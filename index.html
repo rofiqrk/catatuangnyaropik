@@ -715,7 +715,6 @@ function renderTimeline(md){
           <span class="tt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>
         </button>
         <span class="amt num ${amtClass}">${amtText}</span>
-        <button type="button" class="del" aria-label="Hapus transaksi" onclick="confirmDeleteTx('${tx.id}')">✕</button>
       </div></div>`;
     }).join('');
     return `<div class="dayhead"><span>${esc(dateLabel(date))}</span>

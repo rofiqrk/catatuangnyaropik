@@ -412,3 +412,8 @@ body{letter-spacing:.002em}
 .txwrap.swipe-left .txdelbg{justify-content:flex-end;opacity:1}
 .txwrap.swipe-right .txdelbg{justify-content:flex-start;opacity:1}
 .txwrap.swipe-ready .txdelbg{background:#C93A22}
+
+/* v28: perbaiki swipe transaksi. Animasi masuk kartu sebelumnya memakai
+   fill-mode both sehingga transform geseran tertimpa dan baris tidak bergerak. */
+.card,.tx,.wallet{animation-fill-mode:backwards}
+.txwrap .tx{transition:none}
