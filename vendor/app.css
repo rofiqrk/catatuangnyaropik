@@ -301,3 +301,21 @@ body{letter-spacing:.002em}
   .nav button{font-size:11.5px}
 }
 @media (prefers-reduced-motion:reduce){.sheet,.toast{animation:none}.btn:active,.fab:active{transform:none}}
+
+/* ===== v21 polish Ode memakai skill: Unslop, Impeccable, Frontend Design, Taste =====
+   Audit: label kapital ber-tracking di mana-mana (ciri AI), garis samping satu sisi
+   pada panel saldo, krem terlalu hangat. Diperbaiki tanpa menyentuh tombol/fungsi. */
+:root{--paper:#F3F6F1;--paper2:#E8EEE6;--line:#DCE4D8;--muted:#57695F;--track:#E9EFE4}
+::selection{background:var(--green-soft);color:var(--ink)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:6px}
+.monthbar .label,.hero .cap,.hero-stat small,label.flabel,.dayhead,.donut .center small,
+.insight small,.amountbox small,.brand p,.card h2{
+  text-transform:none;letter-spacing:0;font-weight:600}
+.card h2{font-size:15px;font-weight:700}
+.brand p{font-size:11.5px}
+.hero{border:1px solid #0E2A23;border-left:1px solid #0E2A23;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.hero .cap{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.hero .cap::before{content:"";width:8px;height:8px;border-radius:2px;background:#E3AC3C;flex:0 0 auto}
+.hero .amount,.tx .amt,.wallet .bal,.budget .amt,.insight b,.bigpct{font-variant-numeric:tabular-nums}
+.btn,.chip,.nav button{transition:background-color .16s ease,color .16s ease,border-color .16s ease}
+@media (prefers-reduced-motion:reduce){.btn,.chip,.nav button{transition:none}}
