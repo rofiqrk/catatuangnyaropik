@@ -330,3 +330,25 @@ body{letter-spacing:.002em}
 /* v23: pilihan sumber struk, foto langsung atau galeri */
 .receiptchoice{display:flex;gap:9px;margin-top:9px}
 .receiptchoice .btn{flex:1}
+
+/* v24: kamera struk dalam aplikasi seperti pemindai QRIS */
+.camoverlay{position:fixed;inset:0;z-index:80;background:#000;color:#fff;overflow:hidden}
+.camoverlay video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camtop{position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;align-items:center}
+.cambtn{width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center}
+.cambtn svg{width:24px;height:24px}
+.camtitle{position:absolute;top:calc(84px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:17px;font-weight:700;margin:0;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.camframe{position:absolute;left:7%;right:7%;top:24%;height:46%;border-radius:18px;
+  background:
+   linear-gradient(#fff,#fff) top left/34px 4px,linear-gradient(#fff,#fff) top left/4px 34px,
+   linear-gradient(#fff,#fff) top right/34px 4px,linear-gradient(#fff,#fff) top right/4px 34px,
+   linear-gradient(#fff,#fff) bottom left/34px 4px,linear-gradient(#fff,#fff) bottom left/4px 34px,
+   linear-gradient(#fff,#fff) bottom right/34px 4px,linear-gradient(#fff,#fff) bottom right/4px 34px;
+  background-repeat:no-repeat;overflow:hidden}
+.camline{position:absolute;left:0;right:0;top:8%;height:2px;background:#FF6B4A;box-shadow:0 0 12px rgba(255,107,74,.9);animation:camscan 2.4s ease-in-out infinite alternate}
+@keyframes camscan{from{top:8%}to{top:90%}}
+.camhint{position:absolute;left:24px;right:24px;bottom:calc(118px + env(safe-area-inset-bottom));text-align:center;font-size:13.5px;font-weight:600;margin:0;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.camshot{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(34px + env(safe-area-inset-bottom));
+  width:68px;height:68px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.45);background-clip:padding-box}
+.camshot:active{transform:translateX(-50%) scale(.94)}
+@media (prefers-reduced-motion:reduce){.camline{animation:none;top:50%}}

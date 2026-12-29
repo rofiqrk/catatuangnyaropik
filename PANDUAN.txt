@@ -78,3 +78,5 @@ v21: polish tampilan oleh Ode memakai skill Unslop, Impeccable, Frontend Design,
 v22: ikon mikrofon pada tombol Catat suara dan ikon pindai pada tombol Pindai struk. Fungsi dan data tidak berubah. Jangan clear site data.
 
 v23: Pindai struk kini memberi pilihan Foto langsung (kamera belakang, capture environment) atau Pilih dari galeri. Keduanya dibaca OCR yang sama. Data tidak berubah. Jangan clear site data.
+
+v24: Pindai struk membuka kamera dalam aplikasi (bingkai sudut, garis pindai, tombol foto, senter bila didukung, ikon galeri di kanan atas, kembali di kiri atas). Foto dibaca OCR yang sama. Izin kamera diminta browser saat pertama dipakai. Data tidak berubah. Jangan clear site data.

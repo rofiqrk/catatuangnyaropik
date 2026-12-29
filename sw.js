@@ -1,5 +1,5 @@
 // Naikkan versi CACHE setiap kali ada berkas yang diubah, agar pengguna mendapat versi baru
-const CACHE = 'catatuang-v23-foto-struk';
+const CACHE = 'catatuang-v24-kamera-struk';
 const ASSETS = [
   "./",
   "index.html",

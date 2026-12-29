@@ -44,6 +44,18 @@
 <input type="file" id="receiptInput" accept="image/*" class="hidden">
 <input type="file" id="receiptCameraInput" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="importInput" accept="application/json,.json" class="hidden">
+<div class="camoverlay hidden" id="camOverlay" role="dialog" aria-label="Foto struk">
+  <video id="camVideo" autoplay playsinline muted></video>
+  <div class="camtop">
+    <button type="button" class="cambtn" onclick="closeReceiptCamera()" aria-label="Kembali"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button>
+    <button type="button" class="cambtn" id="camTorchBtn" onclick="toggleReceiptTorch()" aria-label="Senter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2h6l1 5H8l1-5Z"/><path d="M10 7v13a2 2 0 0 0 4 0V7"/><path d="M12 12v3"/></svg></button>
+    <button type="button" class="cambtn" onclick="triggerReceiptGallery()" aria-label="Pilih dari galeri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></button>
+  </div>
+  <p class="camtitle">Foto struk belanja</p>
+  <div class="camframe"><span class="camline"></span></div>
+  <p class="camhint">Arahkan struk ke dalam bingkai, lalu ketuk tombol foto</p>
+  <button type="button" class="camshot" onclick="captureReceiptPhoto()" aria-label="Ambil foto"></button>
+</div>
 
 <div class="wrap">
   <header class="top">
@@ -258,10 +270,6 @@
     <div class="voicebar">
       <button type="button" class="btn ghost" id="voiceBtn" onclick="toggleVoice()">Catat suara</button>
       <button type="button" class="btn ghost" onclick="triggerReceipt()">Pindai struk</button>
-    </div>
-    <div class="receiptchoice hidden" id="receiptChoice">
-      <button type="button" class="btn" onclick="triggerReceiptCamera()">Foto langsung</button>
-      <button type="button" class="btn ghost" onclick="triggerReceiptGallery()">Pilih dari galeri</button>
     </div>
     <div class="status hidden" id="sheetStatus"></div>
 
@@ -1141,9 +1149,40 @@ function startVoice(){
 function stopVoice(){ if(recognition&&listening){ try{recognition.stop();}catch(e){} } }
 
 /* ---------- pindai struk (Tesseract.js dimuat saat dibutuhkan) ---------- */
-function triggerReceipt(){ $('receiptChoice').classList.toggle('hidden'); }
-function triggerReceiptCamera(){ $('receiptChoice').classList.add('hidden'); const i=$('receiptCameraInput'); i.value=''; i.click(); }
-function triggerReceiptGallery(){ $('receiptChoice').classList.add('hidden'); const i=$('receiptInput'); i.value=''; i.click(); }
+let camStream=null, camTorchOn=false;
+async function triggerReceipt(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){ const i=$('receiptCameraInput'); i.value=''; i.click(); return; }
+  try{
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    $('camVideo').srcObject=camStream;
+    $('camOverlay').classList.remove('hidden');
+    const track=camStream.getVideoTracks()[0];
+    const caps=track.getCapabilities?track.getCapabilities():{};
+    $('camTorchBtn').style.visibility=caps.torch?'visible':'hidden';
+  }catch(err){
+    const st=$('sheetStatus'); st.classList.remove('hidden');
+    st.textContent='Kamera belum bisa dibuka. Izinkan akses kamera, atau pilih foto struk dari galeri ya.';
+    const i=$('receiptInput'); i.value=''; i.click();
+  }
+}
+function closeReceiptCamera(){
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  camTorchOn=false; $('camVideo').srcObject=null; $('camOverlay').classList.add('hidden');
+}
+async function toggleReceiptTorch(){
+  if(!camStream) return;
+  const track=camStream.getVideoTracks()[0];
+  try{ camTorchOn=!camTorchOn; await track.applyConstraints({advanced:[{torch:camTorchOn}]}); }
+  catch(err){ camTorchOn=false; }
+}
+function triggerReceiptGallery(){ closeReceiptCamera(); const i=$('receiptInput'); i.value=''; i.click(); }
+function captureReceiptPhoto(){
+  const v=$('camVideo'); if(!v.videoWidth) return;
+  const c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0);
+  closeReceiptCamera();
+  c.toBlob(b=>{ if(b) processReceiptFile(new File([b],'struk.jpg',{type:'image/jpeg'})); },'image/jpeg',0.92);
+}
 function parseReceipt(text){
   const lines=text.split(/\n/).map(s=>s.trim()).filter(Boolean);
   const amounts=[];
@@ -1168,8 +1207,8 @@ function parseReceipt(text){
   return {mode:'expense',amount:total,wallet:detectWallet(lower)||'tunai',
           categoryId,date:todayStr(),note:shop};
 }
-async function handleReceiptChange(e){
-  const file=e.target.files[0]; if(!file) return;
+function handleReceiptChange(e){ const file=e.target.files[0]; if(file) processReceiptFile(file); }
+async function processReceiptFile(file){
   const st=$('sheetStatus'); st.classList.remove('hidden');
   st.textContent='Membaca struk… (butuh internet untuk OCR pertama kali)';
   try{
