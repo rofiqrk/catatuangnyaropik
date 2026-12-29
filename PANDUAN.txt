@@ -80,3 +80,5 @@ v22: ikon mikrofon pada tombol Catat suara dan ikon pindai pada tombol Pindai st
 v23: Pindai struk kini memberi pilihan Foto langsung (kamera belakang, capture environment) atau Pilih dari galeri. Keduanya dibaca OCR yang sama. Data tidak berubah. Jangan clear site data.
 
 v24: Pindai struk membuka kamera dalam aplikasi (bingkai sudut, garis pindai, tombol foto, senter bila didukung, ikon galeri di kanan atas, kembali di kiri atas). Foto dibaca OCR yang sama. Izin kamera diminta browser saat pertama dipakai. Data tidak berubah. Jangan clear site data.
+
+v25: animasi terasa aplikasi dari reel referensi: sticky header, scroll snap chip dompet, transisi antar tab, kartu masuk bertahap, ikon nav aktif memantul, FAB berputar saat ditekan, swipe to dismiss pada sheet, pull to refresh, skeleton loading saat aplikasi dibuka. Bottom sheet, bottom navigation, dan FAB sudah ada sebelumnya. Tampilan, tombol, fungsi, dan data tidak berubah. Jangan clear site data.
