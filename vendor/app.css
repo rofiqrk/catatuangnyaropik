@@ -385,3 +385,21 @@ body{letter-spacing:.002em}
 @media (prefers-reduced-motion:reduce){
   [id^="tab-"]:not(.hidden),.card,.tx,.wallet,.nav button.on svg,.sk{animation:none}
 }
+
+/* v26: bottom navigation ikon saja, tab aktif melebar jadi ikon + keterangan.
+   Pemisah warna: pita hijau pekat dengan garis kunyit di atasnya. */
+.nav{background:#0E2A23;border-top:3px solid #E3AC3C;
+  box-shadow:0 -12px 28px -14px rgba(7,51,47,.55);
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));gap:6px;align-items:center}
+.nav button{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:0;
+  padding:10px 6px;border-radius:999px;color:#9DBFB2;font-size:12.5px;font-weight:700;
+  transition:flex-grow .32s ease,background-color .25s ease,color .25s ease,gap .32s ease}
+.nav button svg{width:22px;height:22px;flex:0 0 auto}
+.nav .navlabel{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;
+  transition:max-width .32s ease,opacity .22s ease}
+.nav button.on{flex-grow:2.1;gap:7px;background:rgba(255,255,255,.14);color:#fff;box-shadow:none}
+.nav button.on .navlabel{max-width:96px;opacity:1}
+/* Floating action button tombol + tambah transaksi */
+.fab{bottom:calc(92px + env(safe-area-inset-bottom));background:var(--coral);color:#fff;
+  border:3px solid var(--paper);box-shadow:0 14px 28px -8px rgba(217,79,48,.65),0 4px 10px rgba(7,51,47,.28)}
+@media (prefers-reduced-motion:reduce){.nav button,.nav .navlabel{transition:none}}
