@@ -505,6 +505,37 @@ document.querySelectorAll('.sheet').forEach(sheet=>{
   });
 })();
 window.addEventListener('load',()=>{ setTimeout(()=>{ const sk=$('skeletonWrap'); if(sk){ sk.classList.add('done'); setTimeout(()=>sk.remove(),380); } },480); });
+/* v27: swipe to dismiss pada baris transaksi untuk menghapus */
+(function(){
+  const tl=$('timeline'); let wrap=null,row=null,startX=0,startY=0,dx=0,locked=false;
+  tl.addEventListener('touchstart',e=>{
+    wrap=e.target.closest('.txwrap'); if(!wrap) return;
+    row=wrap.querySelector('.tx'); startX=e.touches[0].clientX; startY=e.touches[0].clientY; dx=0; locked=false;
+    row.style.transition='none';
+  },{passive:true});
+  tl.addEventListener('touchmove',e=>{
+    if(!wrap||!row) return;
+    const mx=e.touches[0].clientX-startX, my=e.touches[0].clientY-startY;
+    if(!locked && Math.abs(mx)>12 && Math.abs(mx)>Math.abs(my)*1.4) locked=true;
+    if(!locked) return;
+    dx=mx; row.style.transform='translateX('+dx+'px)';
+    wrap.classList.toggle('swipe-left',dx<0); wrap.classList.toggle('swipe-right',dx>0);
+    wrap.classList.toggle('swipe-ready',Math.abs(dx)>110);
+  },{passive:true});
+  function end(){
+    if(!wrap||!row) return;
+    const id=wrap.dataset.txid, dismiss=locked&&Math.abs(dx)>110;
+    row.style.transition='transform .24s ease';
+    if(dismiss){
+      row.style.transform='translateX('+(dx<0?-110:110)+'%)';
+      setTimeout(()=>{ renderAll(); confirmDeleteTx(id); },240);
+    } else {
+      row.style.transform=''; wrap.classList.remove('swipe-left','swipe-right','swipe-ready');
+    }
+    wrap=null; row=null; dx=0; locked=false;
+  }
+  tl.addEventListener('touchend',end); tl.addEventListener('touchcancel',end);
+})();
 $('confirmYes').addEventListener('click',()=>{ closeOverlay('confirmOverlay'); if(confirmCb) confirmCb(); });
 
 /* ---------- data lama: baca apa adanya, nama selalu CatatUang ---------- */
@@ -678,14 +709,14 @@ function renderTimeline(md){
         else if(f){ amtText='+'+rupiah(amt); amtClass='plus'; }
         else { amtText=rupiah(amt); amtClass='neutral'; }
       }
-      return `<div class="tx">
+      return `<div class="txwrap" data-txid="${tx.id}"><div class="txdelbg"><span>Hapus</span></div><div class="tx">
         <button type="button" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left" onclick="openEditTx('${tx.id}')">
           <span class="ic" style="background:${vis.bg};color:${vis.color}">${iconSvg(vis.icon)}</span>
           <span class="tt"><b>${esc(title)}</b><small>${esc(sub)}</small></span>
         </button>
         <span class="amt num ${amtClass}">${amtText}</span>
         <button type="button" class="del" aria-label="Hapus transaksi" onclick="confirmDeleteTx('${tx.id}')">✕</button>
-      </div>`;
+      </div></div>`;
     }).join('');
     return `<div class="dayhead"><span>${esc(dateLabel(date))}</span>
       <span class="num">${netDay===0?'Rp0':(netDay>0?'+':'-')+rupiah(Math.abs(netDay))}</span></div>${rows}`;

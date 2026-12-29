@@ -1,5 +1,5 @@
 // Naikkan versi CACHE setiap kali ada berkas yang diubah, agar pengguna mendapat versi baru
-const CACHE = 'catatuang-v26-nav-ikon-fab';
+const CACHE = 'catatuang-v27-swipe-hapus-transaksi';
 const ASSETS = [
   "./",
   "index.html",

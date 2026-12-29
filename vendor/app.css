@@ -403,3 +403,12 @@ body{letter-spacing:.002em}
 .fab{bottom:calc(92px + env(safe-area-inset-bottom));background:var(--coral);color:#fff;
   border:3px solid var(--paper);box-shadow:0 14px 28px -8px rgba(217,79,48,.65),0 4px 10px rgba(7,51,47,.28)}
 @media (prefers-reduced-motion:reduce){.nav button,.nav .navlabel{transition:none}}
+
+/* v27: swipe to dismiss baris transaksi, latar merah Hapus di belakangnya */
+.txwrap{position:relative;overflow:hidden;border-radius:10px;margin-bottom:8px}
+.txwrap .tx{position:relative;z-index:1;margin-bottom:0;will-change:transform;touch-action:pan-y}
+.txdelbg{position:absolute;inset:0;background:var(--coral);color:#fff;display:flex;align-items:center;
+  padding:0 20px;font-weight:800;font-size:13px;opacity:0;transition:opacity .15s ease}
+.txwrap.swipe-left .txdelbg{justify-content:flex-end;opacity:1}
+.txwrap.swipe-right .txdelbg{justify-content:flex-start;opacity:1}
+.txwrap.swipe-ready .txdelbg{background:#C93A22}
