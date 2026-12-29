@@ -505,6 +505,21 @@ document.querySelectorAll('.sheet').forEach(sheet=>{
   });
 })();
 window.addEventListener('load',()=>{ setTimeout(()=>{ const sk=$('skeletonWrap'); if(sk){ sk.classList.add('done'); setTimeout(()=>sk.remove(),380); } },480); });
+function deleteTxDirect(id){
+  const md=ensureMonth(activeMonth);
+  const idx=md.transactions.findIndex(t=>t.id===id);
+  if(idx<0){ renderAll(); return; }
+  const removed=md.transactions.splice(idx,1)[0];
+  saveData(); renderAll();
+  const el=document.createElement('div'); el.className='toast undo';
+  el.innerHTML='<span>Transaksi dihapus.</span><button type="button">Urungkan</button>';
+  el.querySelector('button').onclick=()=>{
+    const m2=ensureMonth(activeMonth);
+    m2.transactions.splice(Math.min(idx,m2.transactions.length),0,removed);
+    saveData(); renderAll(); el.remove();
+  };
+  $('toasts').appendChild(el); setTimeout(()=>el.remove(),5000);
+}
 /* v27: swipe to dismiss pada baris transaksi untuk menghapus */
 (function(){
   const tl=$('timeline'); let wrap=null,row=null,startX=0,startY=0,dx=0,locked=false;
@@ -528,7 +543,7 @@ window.addEventListener('load',()=>{ setTimeout(()=>{ const sk=$('skeletonWrap')
     row.style.transition='transform .24s ease';
     if(dismiss){
       row.style.transform='translateX('+(dx<0?-110:110)+'%)';
-      setTimeout(()=>{ renderAll(); confirmDeleteTx(id); },240);
+      setTimeout(()=>deleteTxDirect(id),240);
     } else {
       row.style.transform=''; wrap.classList.remove('swipe-left','swipe-right','swipe-ready');
     }

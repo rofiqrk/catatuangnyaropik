@@ -417,3 +417,7 @@ body{letter-spacing:.002em}
    fill-mode both sehingga transform geseran tertimpa dan baris tidak bergerak. */
 .card,.tx,.wallet{animation-fill-mode:backwards}
 .txwrap .tx{transition:none}
+
+/* v29: toast urungkan setelah swipe hapus */
+.toast.undo{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.toast.undo button{color:#7FE3C3;font-weight:800;flex:0 0 auto}

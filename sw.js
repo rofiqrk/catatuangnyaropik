@@ -1,5 +1,5 @@
 // Naikkan versi CACHE setiap kali ada berkas yang diubah, agar pengguna mendapat versi baru
-const CACHE = 'catatuang-v28-swipe-transaksi-fix';
+const CACHE = 'catatuang-v29-swipe-langsung-hapus';
 const ASSETS = [
   "./",
   "index.html",
