@@ -42,6 +42,7 @@
 <body>
 <div class="toasts" id="toasts"></div>
 <input type="file" id="receiptInput" accept="image/*" class="hidden">
+<input type="file" id="receiptCameraInput" accept="image/*" capture="environment" class="hidden">
 <input type="file" id="importInput" accept="application/json,.json" class="hidden">
 
 <div class="wrap">
@@ -257,6 +258,10 @@
     <div class="voicebar">
       <button type="button" class="btn ghost" id="voiceBtn" onclick="toggleVoice()">Catat suara</button>
       <button type="button" class="btn ghost" onclick="triggerReceipt()">Pindai struk</button>
+    </div>
+    <div class="receiptchoice hidden" id="receiptChoice">
+      <button type="button" class="btn" onclick="triggerReceiptCamera()">Foto langsung</button>
+      <button type="button" class="btn ghost" onclick="triggerReceiptGallery()">Pilih dari galeri</button>
     </div>
     <div class="status hidden" id="sheetStatus"></div>
 
@@ -1136,7 +1141,9 @@ function startVoice(){
 function stopVoice(){ if(recognition&&listening){ try{recognition.stop();}catch(e){} } }
 
 /* ---------- pindai struk (Tesseract.js dimuat saat dibutuhkan) ---------- */
-function triggerReceipt(){ const i=$('receiptInput'); i.value=''; i.click(); }
+function triggerReceipt(){ $('receiptChoice').classList.toggle('hidden'); }
+function triggerReceiptCamera(){ $('receiptChoice').classList.add('hidden'); const i=$('receiptCameraInput'); i.value=''; i.click(); }
+function triggerReceiptGallery(){ $('receiptChoice').classList.add('hidden'); const i=$('receiptInput'); i.value=''; i.click(); }
 function parseReceipt(text){
   const lines=text.split(/\n/).map(s=>s.trim()).filter(Boolean);
   const amounts=[];
@@ -1161,7 +1168,7 @@ function parseReceipt(text){
   return {mode:'expense',amount:total,wallet:detectWallet(lower)||'tunai',
           categoryId,date:todayStr(),note:shop};
 }
-$('receiptInput').addEventListener('change',async e=>{
+async function handleReceiptChange(e){
   const file=e.target.files[0]; if(!file) return;
   const st=$('sheetStatus'); st.classList.remove('hidden');
   st.textContent='Membaca struk… (butuh internet untuk OCR pertama kali)';
@@ -1180,7 +1187,9 @@ $('receiptInput').addEventListener('change',async e=>{
   }catch(err){
     st.textContent='Gagal membaca struk (mungkin offline). Isi manual saja ya.';
   }
-});
+}
+$('receiptInput').addEventListener('change',handleReceiptChange);
+$('receiptCameraInput').addEventListener('change',handleReceiptChange);
 
 /* ---------- backup, laporan, contoh, reset ---------- */
 function download(name,content,type){
