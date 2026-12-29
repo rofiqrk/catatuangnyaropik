@@ -1,5 +1,5 @@
 // Naikkan versi CACHE setiap kali ada berkas yang diubah, agar pengguna mendapat versi baru
-const CACHE = 'catatuang-v21-polish-skill';
+const CACHE = 'catatuang-v22-ikon-suara-struk';
 const ASSETS = [
   "./",
   "index.html",

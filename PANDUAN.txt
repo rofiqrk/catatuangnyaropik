@@ -74,3 +74,5 @@ Setelah mengubah berkas apa pun, naikkan nama CACHE di sw.js.
 Catatan v20: tampilan diperbarui (gaya buku kas, flat, navigasi bawah menempel). Semua tombol dan fungsi sama seperti v19, data dan localStorage key tidak berubah. Jangan clear site data.
 
 v21: polish tampilan oleh Ode memakai skill Unslop, Impeccable, Frontend Design, dan Taste. Label kapital ber-tracking diganti sentence case, garis samping panel saldo diganti border penuh dengan penanda kunyit kecil, kertas lebih sejuk, kontras teks sekunder dinaikkan, focus ring dan angka tabular ditambahkan. Tombol, fungsi, dan data tidak berubah. Jangan clear site data.
+
+v22: ikon mikrofon pada tombol Catat suara dan ikon pindai pada tombol Pindai struk. Fungsi dan data tidak berubah. Jangan clear site data.
