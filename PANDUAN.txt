@@ -92,3 +92,5 @@ v28: tombol silang pada baris transaksi dihilangkan, menghapus kini lewat swipe 
 v29: swipe to dismiss baris transaksi langsung menghapus tanpa konfirmasi, dengan tombol Urungkan pada toast selama 5 detik. Data lain tidak berubah. Jangan clear site data.
 
 v30: tampilan dirapikan. Font Plus Jakarta Sans (ditanam di vendor/app.css), ikon Lucide, ikon aplikasi baru, vendor/app.css ditulis ulang tanpa lapisan tumpuk, baris anggaran/dompet/legenda ringkasan ditata ulang. Teks pencarian dipendekkan jadi "Cari transaksi…". Tombol, fungsi, dan data tidak berubah. Ikon di layar utama mungkin baru berganti setelah instal ulang. Jangan clear site data.
+
+v31: animasi air bergelombang di tabung Anggaran dan irisan donat Ringkasan yang timbul saat dipilih. Jika HP memakai "hapus animasi", efek ini dimatikan. Jangan clear site data.

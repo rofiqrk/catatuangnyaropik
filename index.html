@@ -129,8 +129,13 @@
             </defs>
             <circle cx="60" cy="60" r="50" class="vessel-bg"/>
             <g clip-path="url(#vesselClip)">
-              <rect id="vesselLiquid" x="10" y="110" width="100" height="0" fill="#0B7A67"/>
-              <ellipse id="vesselSurface" cx="60" cy="110" rx="0" ry="4" fill="#FFFFFF" opacity=".35"/>
+              <g id="vesselWater" transform="translate(0 112)">
+                <path class="wave wave-back" d="M-90,0 q15,-8 30,0 t30,0 q15,-8 30,0 t30,0 q15,-8 30,0 t30,0 q15,-8 30,0 t30,0 q15,-8 30,0 t30,0 V130 H-90 Z"/>
+                <path class="wave wave-front" d="M-120,0 q15,-6 30,0 t30,0 q15,-6 30,0 t30,0 q15,-6 30,0 t30,0 q15,-6 30,0 t30,0 q15,-6 30,0 t30,0 V130 H-120 Z"/>
+                <g class="bubbles">
+                  <circle cx="38" cy="44" r="2.2"/><circle cx="66" cy="52" r="1.6"/><circle cx="80" cy="40" r="1.9"/><circle cx="52" cy="60" r="1.3"/>
+                </g>
+              </g>
               <g class="vessel-ticks" stroke-width="1.6" stroke-linecap="round">
                 <line x1="94" y1="35" x2="101" y2="35"/>
                 <line x1="100" y1="60" x2="107" y2="60"/>
@@ -441,7 +446,7 @@ let walletFilter = 'all';
 let deferredInstallPrompt = window.__catatUangInstallPrompt || null;
 let swActive = false;
 let selectedDonutCat = null;
-let prevDonutTransforms = {};
+let prevDonutPoses = {};
 
 /* ---------- util ---------- */
 const $ = id => document.getElementById(id);
@@ -623,6 +628,35 @@ function filteredTxs(md){
     return (tx.wallet||'rekening')===walletFilter;
   });
 }
+/* ---------- animasi tabung air ---------- */
+let vesselTarget=0, vesselShown=0, vesselFrame=0;
+// Air naik pelan dari posisi terakhir ke perbandingan terpakai : anggaran.
+function playVessel(fromEmpty){
+  const water=$('vesselWater'), wrap=water&&water.closest('.vesselwrap');
+  if(!water) return;
+  cancelAnimationFrame(vesselFrame);
+  const to=vesselTarget, from=fromEmpty?0:vesselShown;
+  const state=to>100?'over':to>=75?'warn':'';
+  wrap.classList.remove('warn','over'); if(state) wrap.classList.add(state);
+  $('vesselTitle').textContent='Anggaran terpakai '+Math.round(to)+'%';
+  const draw=v=>{
+    vesselShown=v;
+    // Pemakaian kecil tetap diberi sedikit air supaya gelombangnya terlihat.
+    const level=v>0?Math.max(8,Math.min(100,v)):0;
+    water.setAttribute('transform','translate(0 '+(level?110-level:122).toFixed(2)+')');
+    wrap.classList.toggle('deep',level>=55);
+    $('budgetPct').textContent=Math.round(v)+'%';
+  };
+  if($('tab-anggaran').classList.contains('hidden')||matchMedia('(prefers-reduced-motion: reduce)').matches){ draw(to); return; }
+  const t0=performance.now(), dur=1800;
+  draw(from);
+  const step=now=>{
+    const p=Math.min(1,Math.max(0,(now-t0)/dur));
+    draw(from+(to-from)*(1-Math.pow(1-p,3)));
+    if(p<1) vesselFrame=requestAnimationFrame(step);
+  };
+  vesselFrame=requestAnimationFrame(step);
+}
 /* ---------- navigasi ---------- */
 function switchTab(tab){
   activeTab=tab;
@@ -631,6 +665,7 @@ function switchTab(tab){
   });
   document.querySelectorAll('#bottomNav button').forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
   window.scrollTo({top:0,behavior:'smooth'});
+  if(tab==='anggaran') playVessel(true);
 }
 function shiftMonth(off){
   const [y,m]=activeMonth.split('-').map(Number);
@@ -756,7 +791,6 @@ function renderBudgets(md){
   const totalSpent=stats.reduce((s,x)=>s+x.spent,0);
   const ratio=totalLimit>0?totalSpent/totalLimit*100:(totalSpent>0?100:0);
   const rem=totalLimit-totalSpent, days=remainingDays(activeMonth);
-  $('budgetPct').textContent=Math.round(ratio)+'%';
   $('budgetSpent').textContent=rupiah(totalSpent)+' dibelanjakan';
   $('budgetLimit').textContent='dari batas '+rupiah(totalLimit);
   const bar=$('budgetBar');
@@ -765,20 +799,8 @@ function renderBudgets(md){
   // Lingkaran cairan: isi digambar langsung sebagai rect (y/height),
   // bukan transform, supaya pasti terlihat. Diameter 100 = 100%.
   const fillPct=Math.max(0,Math.min(100,ratio));
-  const liquidColor=ratio>100?'#F0654A':ratio>=75?'#E8930C':'#0B7A67';
-  const liquid=$('vesselLiquid'), surface=$('vesselSurface');
-  if(liquid&&surface){
-    const y=110-fillPct;
-    liquid.setAttribute('y',y.toFixed(1));
-    liquid.setAttribute('height',fillPct.toFixed(1));
-    liquid.setAttribute('fill',liquidColor);
-    if(liquid.style){ liquid.style.y=y+'px'; liquid.style.height=fillPct+'px'; }
-    const chord=Math.sqrt(Math.max(0,50*50-(y-60)*(y-60)));
-    surface.setAttribute('cy',y.toFixed(1));
-    surface.setAttribute('rx',fillPct>0?chord.toFixed(1):'0');
-    if(surface.style){ surface.style.cy=y+'px'; }
-    $('vesselTitle').textContent='Anggaran terpakai '+Math.round(ratio)+'%';
-  }
+  vesselTarget=ratio;
+  playVessel();
   $('budgetRemaining').textContent=rem>=0?('Sisa anggaran '+rupiah(rem)):('Melebihi anggaran '+rupiah(-rem));
   $('budgetRemaining').style.color=rem<0?'var(--over-ink)':'';
   const safe=$('budgetSafe');
@@ -821,6 +843,7 @@ function renderOverview(md){
   const totalInc=inc.reduce((s,t)=>s+(Number(t.amount)||0),0);
   $('overviewCount').textContent=exp.length+' pengeluaran';
   $('donutTotal').textContent=rupiah(totalExp);
+  $('donutTotal').previousElementSibling.textContent='Total keluar';
 
   const stats=budgetStats(md).map(x=>({...x,
     color:(EXPENSE_CATALOG.find(c=>c.id===x.cat.id)?.color)||x.vis.color}))
@@ -835,36 +858,40 @@ function renderOverview(md){
     $('rankList').innerHTML='<p style="color:var(--muted);font-size:12px;font-weight:700;line-height:1.6">Belum ada pengeluaran tercatat pada bulan ini.</p>';
     $('donutDetail').textContent='Belum ada kategori pengeluaran bulan ini.';
   }else{
-    let start=0;
-    const donutTransforms={};
-    $('donutSvg').innerHTML=active.map(x=>{
+    let start=0, popped='';
+    const poses={}, single=active.length===1;
+    const segs=active.map(x=>{
       const frac=x.spent/totalExp;
-      const len=active.length===1?C:Math.max(0,frac*C-3);
+      const len=single?C:Math.max(0,frac*C-3);
       const mid=(-90+(start+frac/2)*360)*Math.PI/180;
       const sel=selectedDonutCat===x.cat.id;
-      // Arah keluar = dari pusat lingkaran menuju titik tengah segmen.
-      const dx=sel?Math.round(Math.cos(mid)*14):0, dy=sel?Math.round(Math.sin(mid)*14):0;
-      donutTransforms[x.cat.id]=[dx,dy];
+      // Irisan terpilih membesar (mendekat ke layar) dan sedikit bergeser keluar; yang lain mundur.
+      const push=sel&&!single?5:0, scale=sel?1.16:selectedDonutCat?0.92:1;
+      poses[x.cat.id]={transform:`translate(${(Math.cos(mid)*push).toFixed(1)}px,${(Math.sin(mid)*push-(sel?4:0)).toFixed(1)}px) scale(${scale})`,
+        opacity:selectedDonutCat&&!sel?0.35:1};
       const dash=`stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${(C*0.25-start*C).toFixed(1)}"`;
-      const seg=`<g class="donut-seg" data-cat="${x.cat.id}" style="transform:translate(${dx}px,${dy}px)" onclick="selectDonut('${x.cat.id}')">
+      const ring=extra=>`<circle cx="74" cy="74" r="${R}" fill="none" stroke="${x.color}" stroke-width="20" ${dash} ${extra||''}/>`;
+      // Lapisan gelap di bawah irisan memberi kesan tebal (3D).
+      const depth=sel?[6,5,4,3,2,1].map(i=>ring(`class="donut-depth" transform="translate(0 ${i*1.3})"`)).join(''):'';
+      const seg=`<g class="donut-seg${sel?' sel':''}" data-cat="${x.cat.id}" style="transform:${poses[x.cat.id].transform};opacity:${poses[x.cat.id].opacity}" onclick="selectDonut('${x.cat.id}')">
         <title>${esc(x.cat.name)}: ${rupiah(x.spent)} (${Math.round(frac*100)}%)</title>
-        <circle cx="74" cy="74" r="${R}" fill="none" stroke="${x.color}" stroke-width="20" ${dash}/>
+        ${depth}${ring('class="donut-face"')}
         <circle cx="74" cy="74" r="${R}" fill="none" stroke="transparent" stroke-width="40" ${dash} style="pointer-events:stroke"/>
       </g>`;
-      start+=frac; return seg;
-    }).join('');
+      start+=frac;
+      if(sel){ popped=seg; return ''; }
+      return seg;
+    });
+    $('donutSvg').innerHTML=segs.join('')+popped; // yang terpilih digambar paling atas
     if($('donutSvg').querySelectorAll){
       $('donutSvg').querySelectorAll('.donut-seg').forEach(el=>{
-        const cur=donutTransforms[el.dataset.cat], prev=prevDonutTransforms[el.dataset.cat];
-        if(cur&&prev&&(cur[0]!==prev[0]||cur[1]!==prev[1])&&el.animate){
-          el.animate([
-            {transform:'translate('+prev[0]+'px,'+prev[1]+'px)'},
-            {transform:'translate('+cur[0]+'px,'+cur[1]+'px)'}
-          ],{duration:340,easing:'cubic-bezier(.22,.9,.3,1.2)'});
+        const cur=poses[el.dataset.cat], prev=prevDonutPoses[el.dataset.cat];
+        if(prev&&prev.transform!==cur.transform&&el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+          el.animate([prev,cur],{duration:620,easing:'cubic-bezier(.2,1.6,.4,1)'});
         }
       });
     }
-    prevDonutTransforms=donutTransforms;
+    prevDonutPoses=poses;
     $('rankList').innerHTML=active.slice(0,6).map(x=>
       `<button type="button" class="r ${selectedDonutCat===x.cat.id?'sel':''}" onclick="selectDonut('${x.cat.id}')">
        <span class="sw" style="background:${x.color}"></span>
@@ -877,6 +904,11 @@ function renderOverview(md){
          <span class="num">${rupiah(selItem.spent)} · ${Math.round(selItem.spent/totalExp*100)}% dari total keluar</span>
          <span class="num" style="color:var(--muted)">batas ${rupiah(selItem.limit)}</span>`
       : 'Ketuk segmen lingkaran untuk melihat detail kategori.';
+    // Tengah donat mengikuti pos yang dipilih.
+    if(selItem){
+      $('donutTotal').textContent=rupiah(selItem.spent);
+      $('donutTotal').previousElementSibling.textContent=selItem.cat.name;
+    }
   }
 
   const [y,m]=activeMonth.split('-').map(Number);

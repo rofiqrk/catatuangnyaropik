@@ -1,5 +1,5 @@
 // Naikkan versi CACHE setiap kali ada berkas yang diubah, agar pengguna mendapat versi baru
-const CACHE = 'catatuang-v30-tampilan-baru';
+const CACHE = 'catatuang-v31-animasi';
 const ASSETS = [
   "./",
   "index.html",

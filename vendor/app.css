@@ -136,13 +136,26 @@ div.card.empty::before{content:"";display:block;width:40px;height:40px;margin:0 
 .bigpct{font-weight:800;letter-spacing:-.035em;line-height:1}
 .budget-hero{display:flex;align-items:center;gap:18px;margin-top:16px}
 .budget-hero>div:last-child{min-width:0;overflow-wrap:anywhere}
-.vesselwrap{position:relative;width:118px;height:118px;flex:0 0 auto}
-.vessel{width:118px;height:118px;display:block}
+.vesselwrap{position:relative;width:132px;height:132px;flex:0 0 auto}
+.vessel{width:132px;height:132px;display:block}
 .vessel-bg{fill:var(--track)}
 .vessel-outline{fill:none;stroke:var(--line);stroke-width:3}
 .vessel-ticks{stroke:var(--ink);stroke-opacity:.25}
-#vesselLiquid{fill-opacity:.34;transition:y .8s ease,height .8s ease}
-#vesselSurface{transition:cy .8s ease}
+/* air di dalam tabung: dua gelombang berjalan berlawanan, plus gelembung */
+.vesselwrap{--water:#1E9BD7}
+.vesselwrap.warn{--water:#E8930C}
+.vesselwrap.over{--water:#E5553A}
+.wave{fill:var(--water)}
+.wave-back{opacity:.35;animation:wave 3.6s linear infinite reverse}
+.wave-front{opacity:.68;animation:wave 2.4s linear infinite}
+.bubbles{fill:#fff}
+.bubbles circle{opacity:0;animation:bubble 2.8s ease-in infinite}
+.bubbles circle:nth-child(2){animation-delay:.7s}
+.bubbles circle:nth-child(3){animation-delay:1.5s}
+.bubbles circle:nth-child(4){animation-delay:2.1s}
+@keyframes wave{from{transform:translateX(0)}to{transform:translateX(60px)}}
+@keyframes bubble{0%{transform:translateY(0);opacity:0}25%{opacity:.8}100%{transform:translateY(-34px);opacity:0}}
+.vesselwrap.deep .vessel-center,.vesselwrap.deep .vessel-center small{color:#fff;text-shadow:0 1px 4px rgba(0,30,50,.65)}
 .vessel-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none}
 .vessel-center .bigpct{font-size:29px}
 .vessel-center small{font-size:11.5px;font-weight:600;color:var(--ink);margin-top:3px}
@@ -162,12 +175,14 @@ div.card.empty::before{content:"";display:block;width:40px;height:40px;margin:0 
 
 /* Ringkasan: donat di atas, legenda selebar kartu */
 .donutwrap{display:flex;flex-direction:column;align-items:center;gap:16px}
-.donut{position:relative;width:148px;height:148px;margin:8px 0}
+.donut{position:relative;width:148px;height:148px;margin:22px 0 24px}
 .donut svg{display:block;overflow:visible}
 .donut-track{stroke:var(--track)}
-.donut-seg{cursor:pointer}
+.donut-seg{cursor:pointer;transform-origin:74px 74px}
+.donut-seg.sel{filter:drop-shadow(0 12px 9px rgba(0,0,0,.45))}
+.donut-depth{filter:brightness(.55)}
 .donut .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 14px;pointer-events:none}
-.donut .center small{font-size:11.5px;font-weight:600;color:var(--muted)}
+.donut .center small{font-size:11.5px;font-weight:600;color:var(--muted);max-width:84px;line-height:1.25}
 .donut .center b{font-size:15.5px;font-weight:800;letter-spacing:-.02em;margin-top:2px;overflow-wrap:anywhere}
 .rank{width:100%;display:flex;flex-direction:column;gap:2px}
 .rank .r{display:flex;align-items:center;gap:10px;min-height:40px;width:100%;text-align:left;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:600}
@@ -312,7 +327,7 @@ div.card.empty::before{content:"";display:block;width:40px;height:40px;margin:0 
   .brand p{display:none}
   .monthbar .label{display:none}
   .monthnav{width:100%;justify-content:space-between}
-  .vesselwrap,.vessel{width:104px;height:104px}
+  .vesselwrap,.vessel{width:112px;height:112px}
   .rank .vl{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){
@@ -324,7 +339,6 @@ div.card.empty::before{content:"";display:block;width:40px;height:40px;margin:0 
 /* rapikan detail */
 .track{overflow:visible}
 .track .mark{top:-3px;bottom:-3px;border-radius:2px}
-#vesselSurface{opacity:.18}
 #tab-anggaran .rowbetween{flex-wrap:wrap}
 #budgetSafe{white-space:normal}
 @supports (field-sizing:content){.amountrow input{width:auto}}
