@@ -96,3 +96,5 @@ v30: tampilan dirapikan. Font Plus Jakarta Sans (ditanam di vendor/app.css), iko
 v31: animasi air bergelombang di tabung Anggaran dan irisan donat Ringkasan yang timbul saat dipilih. Jika HP memakai "hapus animasi", efek ini dimatikan. Jangan clear site data.
 
 v32: fitur Tabungan (dompet ke tabungan tidak mengurangi total aset, ada tombol Nabung dan Tarik di tab Dompet). Riwayat transaksi terkunci pukul 23.59 di tanggal terakhir bulan; saldo akhir dompet dan tabungan otomatis jadi saldo awal bulan berikutnya. Atur saldo awal hanya mengoreksi bulan yang dibuka. Warna tema gelap dirapikan. Nominal bebas (tidak harus kelipatan 500). Data lama tetap dipakai. Jangan clear site data.
+
+v33: menu Utang (dengan jatuh tempo, termasuk piutang) dan menu Investasi. Pokok utang/piutang dan modal investasi bukan pemasukan/pengeluaran. Pos anggaran Tabungan dihapus. Data sebelum Januari 2027 dikosongkan sekali (salinan di localStorage catatuang_backup_pra2027). Jangan clear site data.
