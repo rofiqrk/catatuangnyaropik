@@ -94,3 +94,5 @@ v29: swipe to dismiss baris transaksi langsung menghapus tanpa konfirmasi, denga
 v30: tampilan dirapikan. Font Plus Jakarta Sans (ditanam di vendor/app.css), ikon Lucide, ikon aplikasi baru, vendor/app.css ditulis ulang tanpa lapisan tumpuk, baris anggaran/dompet/legenda ringkasan ditata ulang. Teks pencarian dipendekkan jadi "Cari transaksi…". Tombol, fungsi, dan data tidak berubah. Ikon di layar utama mungkin baru berganti setelah instal ulang. Jangan clear site data.
 
 v31: animasi air bergelombang di tabung Anggaran dan irisan donat Ringkasan yang timbul saat dipilih. Jika HP memakai "hapus animasi", efek ini dimatikan. Jangan clear site data.
+
+v32: fitur Tabungan (dompet ke tabungan tidak mengurangi total aset, ada tombol Nabung dan Tarik di tab Dompet). Riwayat transaksi terkunci pukul 23.59 di tanggal terakhir bulan; saldo akhir dompet dan tabungan otomatis jadi saldo awal bulan berikutnya. Atur saldo awal hanya mengoreksi bulan yang dibuka. Warna tema gelap dirapikan. Nominal bebas (tidak harus kelipatan 500). Data lama tetap dipakai. Jangan clear site data.
