@@ -88,11 +88,17 @@
     </div>
   </div>
 
+  <div class="lockbanner hidden" id="lockBanner" role="status">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    <span id="lockText"></span>
+  </div>
+
   <!-- ============ TAB TRANSAKSI ============ -->
   <main id="tab-transaksi">
     <section class="hero">
-      <div class="cap" id="heroCap">Total saldo semua dompet</div>
+      <div class="cap" id="heroCap">Total aset</div>
       <div class="amount num" id="heroAmount">Rp0</div>
+      <div class="split num" id="heroSplit"><span>Dompet <b id="heroWallets">Rp0</b></span><span>Tabungan <b id="heroSavings">Rp0</b></span></div>
       <div class="sub" id="heroSub">Arus kas bulan ini Rp0</div>
       <div class="hero-grid">
         <div class="hero-stat"><small>Pemasukan</small><b class="num" id="heroIncome">+Rp0</b></div>
@@ -209,11 +215,27 @@
       <div class="rowbetween">
         <div>
           <h2>Dompet mahasiswa</h2>
-          <p class="sub">Saldo awal ditambah seluruh mutasi tercatat.</p>
+          <p class="sub" id="walletSub">Saldo awal dibawa dari bulan lalu.</p>
         </div>
         <span class="tag num" id="walletsTotal">Rp0</span>
       </div>
       <div id="walletList"></div>
+    </section>
+
+    <section class="card">
+      <div class="rowbetween">
+        <div>
+          <h2>Tabungan</h2>
+          <p class="sub">Dipindah dari dompet, tetap dihitung sebagai aset.</p>
+        </div>
+        <span class="tag num" id="savingsTotal">Rp0</span>
+      </div>
+      <div id="savingsList"></div>
+      <div class="two" id="savingsActions" style="margin-top:10px">
+        <button type="button" class="btn" onclick="openSavings('in')">Nabung</button>
+        <button type="button" class="btn ghost" onclick="openSavings('out')">Tarik</button>
+      </div>
+      <div class="assetline"><span>Total aset (dompet + tabungan)</span><b class="num" id="assetTotal">Rp0</b></div>
     </section>
 
     <section class="card">
@@ -267,7 +289,7 @@
 
     <div class="amountbox">
       <small id="amountLabel">Nominal pengeluaran</small>
-      <div class="amountrow"><span>Rp</span><input id="txAmount" type="number" inputmode="numeric" min="0" step="500" placeholder="0"></div>
+      <div class="amountrow"><span>Rp</span><input id="txAmount" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></div>
       <div class="quick">
         <button type="button" onclick="addQuick(5000)">+5rb</button>
         <button type="button" onclick="addQuick(10000)">+10rb</button>
@@ -286,6 +308,8 @@
     <div id="catSection">
       <label class="flabel" id="catLabel">Kategori pengeluaran</label>
       <div class="catgrid" id="catGrid"></div>
+      <div class="status hidden" id="savingsHint">Pengeluaran mengurangi aset. Kalau ini menabung, pindahkan saja ke Tabungan.
+        <button type="button" class="btn small" onclick="useSavingsTransfer()">Pindahkan ke Tabungan</button></div>
     </div>
 
     <div id="singleWalletSection">
@@ -294,7 +318,7 @@
     </div>
 
     <div id="transferSection" class="hidden">
-      <label class="flabel">Transfer antar dompet</label>
+      <label class="flabel">Dari → ke</label>
       <div class="two">
         <select class="field" id="transferFrom"></select>
         <select class="field" id="transferTo"></select>
@@ -321,7 +345,7 @@
     <label class="flabel">Nama pos</label>
     <input class="field" id="budgetName" type="text" placeholder="cth. Makan &amp; Minum">
     <label class="flabel">Batas anggaran (Rp)</label>
-    <input class="field" id="budgetLimitInput" type="number" inputmode="numeric" min="0" step="10000" placeholder="650000">
+    <input class="field" id="budgetLimitInput" type="number" inputmode="numeric" min="0" step="1" placeholder="650000">
     <label class="flabel">Ikon</label>
     <div class="iconpick" id="budgetIconPick"></div>
     <button type="submit" class="btn block" style="margin-top:20px;padding:15px">Simpan anggaran</button>
@@ -336,9 +360,9 @@
       <button type="button" class="pill" onclick="closeOverlay('walletOverlay')">Tutup</button></div>
     <input type="hidden" id="walletEditId">
     <label class="flabel">Saldo awal (Rp)</label>
-    <input class="field" id="walletInitial" type="number" inputmode="numeric" step="1000" placeholder="0">
+    <input class="field" id="walletInitial" type="number" inputmode="numeric" step="1" placeholder="0">
     <p class="sub" style="font-size:12px;color:var(--muted);font-weight:600;line-height:1.6">
-      Saldo awal adalah titik mulai sebelum transaksi tercatat. Saldo akhir dihitung dari saldo awal ditambah pemasukan, dikurangi pengeluaran dan transfer.</p>
+      Saldo awal tiap bulan otomatis diambil dari saldo akhir bulan lalu. Mengubahnya hanya mengoreksi bulan yang sedang dibuka; bulan terkunci tidak berubah.</p>
     <button type="submit" class="btn block" style="margin-top:16px;padding:15px">Simpan saldo awal</button>
   </form>
 </div>
@@ -418,8 +442,10 @@ function iconSvg(key){
 const WALLETS = {
   rekening:{id:'rekening',name:'Rekening Bank',icon:'bank',bg:'#E3F0FF',color:'#1971C2'},
   ewallet:{id:'ewallet',name:'E-Wallet',icon:'smartphone',bg:'#EFE9FF',color:'#6741D9'},
-  tunai:{id:'tunai',name:'Uang Tunai',icon:'banknote',bg:'#E2F6EE',color:'#0B7A67'}
+  tunai:{id:'tunai',name:'Uang Tunai',icon:'banknote',bg:'#E2F6EE',color:'#0B7A67'},
+  tabungan:{id:'tabungan',name:'Tabungan',icon:'savings',bg:'#FFF3D6',color:'#B97D0C'}
 };
+const SPEND_IDS = ['rekening','ewallet','tunai']; // uang yang siap dipakai; tabungan tetap dihitung sebagai aset
 const EXPENSE_CATALOG = [
   {id:'cat_makan',name:'Makan & Minum',icon:'food',bg:'#FFF1E0',color:'#E86A17',limit:650000},
   {id:'cat_kos',name:'Kos & Tagihan',icon:'home',bg:'#E3F0FF',color:'#1971C2',limit:500000},
@@ -438,7 +464,7 @@ const INCOME_CATALOG = [
 ];
 const BUDGET_ICONS = ['food','coffee','home','study','transport','savings','health','shopping','game','wifi','gift','box'];
 
-let appData = { months:{}, wallets:{rekening:0,ewallet:0,tunai:0},
+let appData = { months:{}, wallets:{rekening:0,ewallet:0,tunai:0,tabungan:0},
   meta:{appName:APP_NAME, firstUsedAt:Date.now(), lastBackupDate:null} };
 let activeMonth = currentMonth();
 let activeTab = 'transaksi';
@@ -511,7 +537,9 @@ document.querySelectorAll('.sheet').forEach(sheet=>{
 })();
 window.addEventListener('load',()=>{ setTimeout(()=>{ const sk=$('skeletonWrap'); if(sk){ sk.classList.add('done'); setTimeout(()=>sk.remove(),380); } },480); });
 function deleteTxDirect(id){
-  const md=ensureMonth(activeMonth);
+  const month=activeMonth;
+  if(isLocked(month)){ renderAll(); return lockedToast(month); }
+  const md=ensureMonth(month);
   const idx=md.transactions.findIndex(t=>t.id===id);
   if(idx<0){ renderAll(); return; }
   const removed=md.transactions.splice(idx,1)[0];
@@ -519,7 +547,8 @@ function deleteTxDirect(id){
   const el=document.createElement('div'); el.className='toast undo';
   el.innerHTML='<span>Transaksi dihapus.</span><button type="button">Urungkan</button>';
   el.querySelector('button').onclick=()=>{
-    const m2=ensureMonth(activeMonth);
+    if(isLocked(month)){ el.remove(); return lockedToast(month); }
+    const m2=ensureMonth(month);
     m2.transactions.splice(Math.min(idx,m2.transactions.length),0,removed);
     saveData(); renderAll(); el.remove();
   };
@@ -529,7 +558,7 @@ function deleteTxDirect(id){
 (function(){
   const tl=$('timeline'); let wrap=null,row=null,startX=0,startY=0,dx=0,locked=false;
   tl.addEventListener('touchstart',e=>{
-    wrap=e.target.closest('.txwrap'); if(!wrap) return;
+    wrap=isLocked(activeMonth)?null:e.target.closest('.txwrap'); if(!wrap) return;
     row=wrap.querySelector('.tx'); startX=e.touches[0].clientX; startY=e.touches[0].clientY; dx=0; locked=false;
     row.style.transition='none';
   },{passive:true});
@@ -566,8 +595,7 @@ function loadData(){
     if(!raw){ saveData(); return; }
     const p = JSON.parse(raw);
     if(p && typeof p.months==='object' && p.months) appData.months = p.months;
-    appData.wallets = { rekening:Number(p?.wallets?.rekening)||0,
-      ewallet:Number(p?.wallets?.ewallet)||0, tunai:Number(p?.wallets?.tunai)||0 };
+    appData.wallets = normalizeWallets(p?.wallets);
     appData.meta = { appName:APP_NAME, /* nama lama sengaja diabaikan */
       firstUsedAt:p?.meta?.firstUsedAt||Date.now(), lastBackupDate:p?.meta?.lastBackupDate||null };
     let migrated=false;
@@ -599,20 +627,41 @@ function ensureMonth(m){
   if(!Array.isArray(md.transactions)) md.transactions=[];
   return md;
 }
-function balances(){
-  const b={rekening:Number(appData.wallets?.rekening)||0, ewallet:Number(appData.wallets?.ewallet)||0,
-           tunai:Number(appData.wallets?.tunai)||0};
-  Object.values(appData.months).forEach(m=>(m.transactions||[]).forEach(tx=>{
-    const amt=Number(tx.amount)||0, w=tx.wallet||'rekening';
-    if(tx.type==='income' && b[w]!==undefined) b[w]+=amt;
-    else if(tx.type==='expense' && b[w]!==undefined) b[w]-=amt;
-    else if(tx.type==='transfer'){
-      const f=tx.fromWallet||w, t=tx.toWallet||'ewallet';
-      if(b[f]!==undefined) b[f]-=amt;
-      if(b[t]!==undefined) b[t]+=amt;
-    }
-  }));
+function normalizeWallets(src){
+  const o={}; Object.keys(WALLETS).forEach(k=>o[k]=Number(src?.[k])||0); return o;
+}
+/* Saldo = saldo awal + koreksi + transaksi s.d. bulan m. Dengan withMonthTx=false hasilnya
+   saldo awal bulan m, yaitu saldo terakhir bulan sebelumnya yang dibawa otomatis. */
+function balances(m=activeMonth, withMonthTx=true){
+  const b=normalizeWallets(appData.wallets);
+  Object.keys(appData.months).filter(k=>k<=m).forEach(k=>{
+    const md=appData.months[k];
+    Object.entries(md.adjust||{}).forEach(([w,v])=>{ if(b[w]!==undefined) b[w]+=Number(v)||0; });
+    if(k===m && !withMonthTx) return;
+    (md.transactions||[]).forEach(tx=>{
+      const amt=Number(tx.amount)||0, w=tx.wallet||'rekening';
+      if(tx.type==='income' && b[w]!==undefined) b[w]+=amt;
+      else if(tx.type==='expense' && b[w]!==undefined) b[w]-=amt;
+      else if(tx.type==='transfer'){
+        const f=tx.fromWallet||w, t=tx.toWallet||'ewallet';
+        if(b[f]!==undefined) b[f]-=amt;
+        if(b[t]!==undefined) b[t]+=amt;
+      }
+    });
+  });
   return b;
+}
+function spendTotal(b){ return SPEND_IDS.reduce((s,k)=>s+b[k],0); }
+function assetTotal(b){ return spendTotal(b)+b.tabungan; }
+
+/* ---------- kunci bulanan: riwayat terkunci pukul 23.59 di tanggal terakhir ---------- */
+function lockTime(m){ const [y,mo]=m.split('-').map(Number); return new Date(y,mo,0,23,59).getTime(); }
+function isLocked(m){ return Date.now()>=lockTime(m); }
+function lockedToast(m){ toast(monthLabel(m)+' sudah dikunci. Riwayatnya hanya bisa dilihat.','error'); }
+function firstOpenDate(){
+  let m=currentMonth();
+  if(isLocked(m)){ const [y,mo]=m.split('-').map(Number); const d=new Date(y,mo,1); m=d.getFullYear()+'-'+pad(d.getMonth()+1); }
+  return m+'-01';
 }
 function catVisual(catId,name,emoji){
   const e=EXPENSE_CATALOG.find(c=>c.id===catId), i=INCOME_CATALOG.find(c=>c.id===catId||c.name===name);
@@ -680,6 +729,9 @@ function renderAll(){
   const md=ensureMonth(activeMonth);
   $('monthLabel').textContent=monthLabel(activeMonth);
   $('monthInput').value=activeMonth;
+  const locked=isLocked(activeMonth);
+  $('lockBanner').classList.toggle('hidden',!locked);
+  $('lockText').textContent=monthLabel(activeMonth)+' sudah dikunci. Riwayat hanya bisa dilihat.';
   renderWalletChips();
   renderTimeline(md);
   renderBudgets(md);
@@ -694,12 +746,16 @@ function renderWalletChips(){
 
 /* ---------- tab transaksi ---------- */
 function renderTimeline(md){
-  const b=balances(), f=walletFilter!=='all'&&WALLETS[walletFilter];
+  const b=balances(activeMonth), f=walletFilter!=='all'&&WALLETS[walletFilter];
+  const locked=isLocked(activeMonth);
   const txs=filteredTxs(md);
   const inc=txs.filter(t=>t.type==='income').reduce((s,t)=>s+(Number(t.amount)||0),0);
   const exp=txs.filter(t=>t.type==='expense').reduce((s,t)=>s+(Number(t.amount)||0),0);
-  $('heroCap').textContent=f?('Saldo '+WALLETS[walletFilter].name):'Total saldo semua dompet';
-  $('heroAmount').textContent=rupiah(f?b[walletFilter]:(b.rekening+b.ewallet+b.tunai));
+  $('heroCap').textContent=(f?('Saldo '+WALLETS[walletFilter].name):'Total aset')+(locked?' akhir '+monthLabel(activeMonth):'');
+  $('heroAmount').textContent=rupiah(f?b[walletFilter]:assetTotal(b));
+  $('heroSplit').classList.toggle('hidden',!!f);
+  $('heroWallets').textContent=rupiah(spendTotal(b));
+  $('heroSavings').textContent=rupiah(b.tabungan);
   const net=inc-exp;
   $('heroSub').textContent='Arus kas '+monthLabel(activeMonth)+': '+(net>=0?'+':'')+rupiah(net);
   $('heroIncome').textContent='+'+rupiah(inc);
@@ -726,7 +782,7 @@ function renderTimeline(md){
 
   if(!visible.length){
     $('timeline').innerHTML='<div class="card empty"><b>Belum ada transaksi tercatat</b>'
-      +'Ketuk tombol + untuk mencatat manual, lewat suara, atau pindai struk.</div>';
+      +(locked?'Bulan ini sudah dikunci.':'Ketuk tombol + untuk mencatat manual, lewat suara, atau pindai struk.')+'</div>';
     return;
   }
   const groups={};
@@ -752,8 +808,10 @@ function renderTimeline(md){
         amtText='+'+rupiah(amt); amtClass='plus';
       }else{
         const from=WALLETS[tx.fromWallet||'rekening'], to=WALLETS[tx.toWallet||'ewallet'];
-        vis={icon:'transfer',bg:ICONS.transfer.bg,color:ICONS.transfer.color};
-        title=tx.note||'Transfer antar dompet';
+        const save=tx.toWallet==='tabungan', take=tx.fromWallet==='tabungan';
+        vis=save||take?{icon:'savings',bg:WALLETS.tabungan.bg,color:WALLETS.tabungan.color}
+          :{icon:'transfer',bg:ICONS.transfer.bg,color:ICONS.transfer.color};
+        title=tx.note||(save?'Setor tabungan':take?'Tarik tabungan':'Transfer antar dompet');
         sub=from.name+' → '+to.name;
         if(f&&tx.fromWallet===walletFilter){ amtText='-'+rupiah(amt); amtClass='minus'; }
         else if(f){ amtText='+'+rupiah(amt); amtClass='plus'; }
@@ -915,8 +973,9 @@ function renderOverview(md){
   const totalDays=new Date(y,m,0).getDate();
   const elapsed=activeMonth===currentMonth()?Math.max(1,new Date().getDate()):totalDays;
   const daily=totalExp/elapsed, projected=daily*totalDays;
-  const b=balances();
-  const base=f?(b[walletFilter]+totalExp):totalInc;
+  // Saldo bawaan bulan lalu ikut dihitung, jadi awal bulan tidak terlihat minus.
+  const b=balances(activeMonth);
+  const base=(f?b[walletFilter]:spendTotal(b))+totalExp;
   const est=base-projected;
   $('insightDaily').textContent=rupiah(daily);
   $('insightEst').textContent=rupiah(est);
@@ -936,22 +995,47 @@ function renderOverview(md){
 }
 
 /* ---------- tab dompet ---------- */
-function renderWallets(){
-  const b=balances();
-  $('walletsTotal').textContent=rupiah(b.rekening+b.ewallet+b.tunai);
-  $('walletList').innerHTML=Object.values(WALLETS).map(w=>`
-    <div class="wallet">
+function walletRow(w,b,open,locked){
+  return `<div class="wallet">
       <span class="ic" style="background:${w.bg};color:${w.color}">${iconSvg(w.icon)}</span>
       <div class="mid"><b>${esc(w.name)}</b>
-        <small class="num">Saldo awal: ${rupiah(appData.wallets?.[w.id]||0)}</small></div>
+        <small class="num">Saldo awal: ${rupiah(open[w.id])}</small></div>
       <span class="bal num" style="${b[w.id]<0?'color:var(--over-ink)':''}">${rupiah(b[w.id])}</span>
-      <button type="button" class="btn ghost small" onclick="openWalletModal('${w.id}')">Atur</button>
-    </div>`).join('');
+      ${locked?'':`<button type="button" class="btn ghost small" onclick="openWalletModal('${w.id}')">Atur</button>`}
+    </div>`;
+}
+function renderWallets(){
+  const b=balances(activeMonth), open=balances(activeMonth,false), locked=isLocked(activeMonth);
+  $('walletsTotal').textContent=rupiah(spendTotal(b));
+  $('walletSub').textContent=locked
+    ?'Saldo akhir '+monthLabel(activeMonth)+' (terkunci).'
+    :'Saldo awal dibawa dari bulan lalu, ditambah transaksi '+monthLabel(activeMonth)+'.';
+  $('walletList').innerHTML=SPEND_IDS.map(id=>walletRow(WALLETS[id],b,open,locked)).join('');
+  $('savingsTotal').textContent=rupiah(b.tabungan);
+  $('savingsList').innerHTML=walletRow(WALLETS.tabungan,b,open,locked);
+  $('savingsActions').classList.toggle('hidden',locked);
+  $('assetTotal').textContent=rupiah(assetTotal(b));
+}
+function openSavings(dir){
+  if(isLocked(activeMonth)) return lockedToast(activeMonth);
+  openTxSheet(); setTxMode('transfer');
+  const b=balances(activeMonth);
+  const richest=[...SPEND_IDS].sort((x,y)=>b[y]-b[x])[0];
+  $('transferFrom').value=dir==='in'?richest:'tabungan';
+  $('transferTo').value=dir==='in'?'tabungan':'rekening';
+  $('txTitle').textContent=dir==='in'?'Nabung':'Tarik tabungan';
+}
+function useSavingsTransfer(){
+  setTxMode('transfer');
+  const from=$('txWallet').value;
+  $('transferFrom').value=from==='tabungan'?'rekening':from;
+  $('transferTo').value='tabungan';
 }
 
 /* ---------- sheet transaksi ---------- */
 function openTxSheet(editTx){
   $('sheetStatus').classList.add('hidden');
+  $('txDate').min=firstOpenDate();
   if(editTx){
     $('txTitle').textContent='Ubah transaksi';
     $('txEditId').value=editTx.id;
@@ -973,14 +1057,17 @@ function openTxSheet(editTx){
   }else{
     $('txTitle').textContent='Transaksi baru';
     $('txEditId').value=''; $('txAmount').value=''; $('txNote').value='';
-    $('txDate').value=activeMonth===currentMonth()?todayStr():activeMonth+'-01';
+    $('txDate').value=activeMonth===currentMonth()||isLocked(activeMonth)?todayStr():activeMonth+'-01';
     setTxMode('expense');
-    selectWallet(walletFilter!=='all'?walletFilter:'rekening');
+    selectWallet(walletFilter!=='all'&&walletFilter!=='tabungan'?walletFilter:'rekening');
+    $('transferFrom').value='rekening'; $('transferTo').value='ewallet';
+    if(walletFilter==='tabungan'){ setTxMode('transfer'); $('transferTo').value='tabungan'; }
   }
   openOverlay('txOverlay');
   setTimeout(()=>$('txAmount').focus(),140);
 }
 function openEditTx(id){
+  if(isLocked(activeMonth)) return lockedToast(activeMonth);
   const tx=ensureMonth(activeMonth).transactions.find(t=>t.id===id);
   if(tx) openTxSheet(tx);
 }
@@ -1018,6 +1105,7 @@ function renderCatGrid(mode){
 function selectCat(id){
   $('txCatId').value=id;
   document.querySelectorAll('.catbtn').forEach(b=>b.classList.toggle('on',b.dataset.cat===id));
+  $('savingsHint').classList.toggle('hidden',!($('txMode').value==='expense'&&id==='cat_tabungan'));
 }
 function renderWalletPick(){
   $('walletPick').innerHTML=Object.values(WALLETS).map(w=>
@@ -1031,13 +1119,18 @@ function selectWallet(id){
 function addQuick(v){ $('txAmount').value=(Number($('txAmount').value)||0)+v; }
 
 function saveTxObject(txObj){
-  const target=ensureMonth(txObj.date.slice(0,7));
+  const m=txObj.date.slice(0,7);
+  const oldMonth=Object.keys(appData.months).find(k=>(appData.months[k].transactions||[]).some(t=>t.id===txObj.id));
+  const blocked=[m,oldMonth].find(k=>k&&isLocked(k));
+  if(blocked){ lockedToast(blocked); return false; }
+  const target=ensureMonth(m);
   Object.values(appData.months).forEach(m=>{
     m.transactions=(m.transactions||[]).filter(t=>t.id!==txObj.id);
   });
   target.transactions.push(txObj);
   saveData();
-  activeMonth=txObj.date.slice(0,7);
+  activeMonth=m;
+  return true;
 }
 function submitTx(e){
   e.preventDefault();
@@ -1058,12 +1151,15 @@ function submitTx(e){
     if(from===to) return toast('Dompet asal dan tujuan tidak boleh sama.','error');
     tx.fromWallet=from; tx.toWallet=to; tx.wallet=from;
   }
-  saveTxObject(tx);
+  if(!saveTxObject(tx)) return;
   closeTxSheet(); renderAll();
   toast(editId?'Perubahan transaksi disimpan.':
-    mode==='expense'?'Pengeluaran tercatat!':mode==='income'?'Pemasukan tercatat!':'Transfer antar dompet berhasil!');
+    mode==='expense'?'Pengeluaran tercatat!':mode==='income'?'Pemasukan tercatat!':
+    tx.toWallet==='tabungan'?'Masuk tabungan. Total aset tetap.':
+    tx.fromWallet==='tabungan'?'Diambil dari tabungan. Total aset tetap.':'Transfer antar dompet berhasil!');
 }
 function confirmDeleteTx(id){
+  if(isLocked(activeMonth)) return lockedToast(activeMonth);
   askConfirm('Hapus transaksi ini?','Catatan akan dihapus permanen dan saldo serta anggaran dihitung ulang.',()=>{
     const md=ensureMonth(activeMonth);
     md.transactions=md.transactions.filter(t=>t.id!==id);
@@ -1093,7 +1189,7 @@ function saveParsedAuto(p,source){
     tx.fromWallet=from; tx.toWallet=to; tx.wallet=from;
     badge=rupiah(amount)+' • '+WALLETS[from].name+' → '+WALLETS[to].name;
   }
-  saveTxObject(tx);
+  if(!saveTxObject(tx)) return false;
   closeTxSheet(); renderAll();
   toast((source==='struk'?'Struk tersimpan otomatis: ':'Tersimpan otomatis: ')+badge
     +(tx.note?' ('+tx.note+')':'')+'. Ketuk transaksi untuk mengedit.');
@@ -1157,17 +1253,24 @@ function confirmDeleteBudget(catId){
   });
 }
 function openWalletModal(id){
+  if(isLocked(activeMonth)) return lockedToast(activeMonth);
   $('walletModalTitle').textContent='Saldo awal '+WALLETS[id].name;
   $('walletEditId').value=id;
-  $('walletInitial').value=Number(appData.wallets?.[id])||0;
+  $('walletInitial').value=balances(activeMonth,false)[id];
   openOverlay('walletOverlay');
 }
 function submitWallet(e){
   e.preventDefault();
-  if(!appData.wallets) appData.wallets={rekening:0,ewallet:0,tunai:0};
-  appData.wallets[$('walletEditId').value]=Number($('walletInitial').value)||0;
+  if(isLocked(activeMonth)) return lockedToast(activeMonth);
+  const id=$('walletEditId').value;
+  const diff=(Number($('walletInitial').value)||0)-balances(activeMonth,false)[id];
+  const md=ensureMonth(activeMonth);
+  // Kalau sudah ada riwayat, koreksi dicatat di bulan ini supaya bulan terkunci tidak ikut berubah.
+  const hasPast=Object.keys(appData.months).some(k=>k<activeMonth&&((appData.months[k].transactions||[]).length||appData.months[k].adjust));
+  if(hasPast){ md.adjust=md.adjust||{}; md.adjust[id]=(Number(md.adjust[id])||0)+diff; }
+  else appData.wallets[id]=(Number(appData.wallets[id])||0)+diff;
   saveData(); closeOverlay('walletOverlay'); renderAll();
-  toast('Saldo awal dompet diperbarui.');
+  toast('Saldo awal diperbarui.');
 }
 
 /* ---------- catat suara (Web Speech API, id-ID) ---------- */
@@ -1199,6 +1302,7 @@ function parseSpokenAmount(text){
   return found?total+current:0;
 }
 function detectWallet(text){
+  if(/\btabungan\b/.test(text)) return 'tabungan';
   if(/\b(gopay|ovo|dana|shopeepay|e-?wallet|dompet digital|qris)\b/.test(text)) return 'ewallet';
   if(/\b(bank|rekening|bca|bri|mandiri|bni|transfer bank|debit)\b/.test(text)) return 'rekening';
   if(/\b(tunai|cash|uang tunai|dompet)\b/.test(text)) return 'tunai';
@@ -1216,7 +1320,9 @@ const CAT_KEYWORDS=[
 function parseVoice(raw){
   const text=raw.toLowerCase();
   let mode='expense';
-  if(/\b(transfer|pindah|top ?up|tarik tunai)\b/.test(text)) mode='transfer';
+  const saveIn=/\b(nabung|menabung)\b|\b(setor|simpan|masukkan|masukin|transfer|pindah|pindahkan)\b.*\bke tabungan\b/.test(text);
+  const saveOut=/\b(tarik|ambil|transfer|pindah|pindahkan)\b.*\btabungan\b/.test(text)&&!saveIn;
+  if(saveIn||saveOut||/\b(transfer|pindah|top ?up|tarik tunai)\b/.test(text)) mode='transfer';
   else if(/\b(kiriman|gaji|beasiswa|pemasukan|dapat|terima|freelance|uang saku|dikirim)\b/.test(text)) mode='income';
   const amount=parseSpokenAmount(text);
   const md=ensureMonth(activeMonth);
@@ -1230,7 +1336,10 @@ function parseVoice(raw){
   const wallet=detectWallet(text)||(mode==='expense'?'tunai':'rekening');
   let fromWallet='rekening', toWallet='ewallet';
   if(mode==='transfer'){
-    if(/tarik tunai/.test(text)){ fromWallet='rekening'; toWallet='tunai'; }
+    const other=detectWallet(text.replace(/tabungan/g,''))||'rekening';
+    if(saveIn){ fromWallet=other; toWallet='tabungan'; }
+    else if(saveOut){ fromWallet='tabungan'; toWallet=other; }
+    else if(/tarik tunai/.test(text)){ fromWallet='rekening'; toWallet='tunai'; }
     else if(/top ?up/.test(text)){ fromWallet='rekening'; toWallet='ewallet'; }
     else { fromWallet=wallet; toWallet=wallet==='ewallet'?'tunai':'ewallet'; }
   }
@@ -1409,10 +1518,10 @@ function exportCSV(){
   lines.push(row(['Total Aktivitas Tercatat',txs.length,'Jumlah transaksi pemasukan, pengeluaran & transfer']));
   lines.push('');
   lines.push(row(['II. REKAPITULASI SALDO MULTI-DOMPET']));
-  lines.push(row(['Nama Dompet','Saldo Awal (Rp)','Masuk Bulan Ini (Rp)','Keluar Bulan Ini (Rp)','Saldo Akhir Saat Ini (Rp)']));
-  const b=balances(); let sInit=0,sIn=0,sOut=0,sEnd=0;
+  lines.push(row(['Nama Dompet','Saldo Awal (Rp)','Masuk Bulan Ini (Rp)','Keluar Bulan Ini (Rp)','Saldo Akhir Bulan (Rp)']));
+  const b=balances(activeMonth), open=balances(activeMonth,false); let sInit=0,sIn=0,sOut=0,sEnd=0;
   Object.values(WALLETS).forEach(w=>{
-    const init=Number(appData.wallets?.[w.id])||0, end=Number(b[w.id])||0;
+    const init=open[w.id], end=b[w.id];
     let inn=0,out=0;
     txs.forEach(t=>{ const a=Number(t.amount)||0;
       if(t.type==='income'&&(t.wallet||'rekening')===w.id) inn+=a;
@@ -1422,7 +1531,7 @@ function exportCSV(){
     sInit+=init; sIn+=inn; sOut+=out; sEnd+=end;
     lines.push(row([w.name,init,inn,out,end]));
   });
-  lines.push(row(['TOTAL SELURUH DOMPET',sInit,sIn,sOut,sEnd]));
+  lines.push(row(['TOTAL ASET (DOMPET + TABUNGAN)',sInit,sIn,sOut,sEnd]));
   lines.push('');
   lines.push(row(['III. REALISASI ANGGARAN PER KATEGORI']));
   lines.push(row(['Pos Anggaran','Target Anggaran (Rp)','Terpakai (Rp)','Sisa Anggaran (Rp)','Persentase','Status']));
@@ -1454,6 +1563,7 @@ function exportCSV(){
     if(tx.type==='expense') out=a;
     else if(tx.type==='income'){ jenis='Pemasukan'; kat=tx.incomeSource||'Kiriman Orang Tua'; inn=a; }
     else if(tx.type==='transfer'){ jenis='Transfer Dompet'; kat='Pindah Saldo'; trf=a;
+      if(tx.toWallet==='tabungan') jenis='Setor Tabungan'; else if(tx.fromWallet==='tabungan') jenis='Tarik Tabungan';
       dom=(WALLETS[tx.fromWallet||'rekening']?.name||'')+' -> '+(WALLETS[tx.toWallet||'ewallet']?.name||''); }
     lines.push(row([i+1,tx.date,day,jenis,kat,dom,inn,out,trf,tx.note||'-']));
   });
@@ -1462,32 +1572,37 @@ function exportCSV(){
   toast('Laporan keuangan (.CSV) berhasil diunduh!');
 }
 function confirmSampleData(){
+  if(isLocked(activeMonth)) return lockedToast(activeMonth);
   askConfirm('Isi data contoh mahasiswa?',
     'Bulan '+monthLabel(activeMonth)+' diisi simulasi kiriman Rp1.800.000, transfer e-wallet, dan pengeluaran harian.',()=>{
     const p=activeMonth;
     const today=activeMonth===currentMonth()?todayStr():p+'-06';
     const yestDate=new Date(); yestDate.setDate(yestDate.getDate()-1);
-    const yest=activeMonth===currentMonth()
+    let yest=activeMonth===currentMonth()
       ? yestDate.getFullYear()+'-'+pad(yestDate.getMonth()+1)+'-'+pad(yestDate.getDate()) : p+'-05';
+    if(yest<p+'-01') yest=p+'-01';
+    const day=n=>{ const d=p+'-'+pad(n); return p===currentMonth()&&d>todayStr()?todayStr():d; };
+    const adjust=appData.months[p]?.adjust;
     appData.months[activeMonth]={
       categories:EXPENSE_CATALOG.slice(0,6).map(c=>({id:c.id,name:c.name,emoji:c.icon,limit:c.limit})),
       transactions:[
-        {id:'s_1',type:'income',amount:1800000,date:p+'-01',incomeCategoryId:'inc_ortu',incomeSource:'Kiriman Orang Tua',wallet:'rekening',note:'Kiriman bulanan dari Ibu',createdAt:1},
-        {id:'s_2',type:'transfer',amount:300000,date:p+'-02',fromWallet:'rekening',toWallet:'ewallet',wallet:'rekening',note:'Top up GoPay & ShopeePay',createdAt:2},
-        {id:'s_3',type:'transfer',amount:200000,date:p+'-02',fromWallet:'rekening',toWallet:'tunai',wallet:'rekening',note:'Tarik tunai ATM buat jajan',createdAt:3},
-        {id:'s_4',type:'expense',amount:450000,date:p+'-03',categoryId:'cat_kos',wallet:'rekening',note:'Bayar kos & patungan WiFi',createdAt:4},
-        {id:'s_5',type:'expense',amount:200000,date:p+'-03',categoryId:'cat_tabungan',wallet:'rekening',note:'Sisihkan dana darurat awal bulan',createdAt:5},
+        {id:'s_1',type:'income',amount:1800000,date:day(1),incomeCategoryId:'inc_ortu',incomeSource:'Kiriman Orang Tua',wallet:'rekening',note:'Kiriman bulanan dari Ibu',createdAt:1},
+        {id:'s_2',type:'transfer',amount:300000,date:day(2),fromWallet:'rekening',toWallet:'ewallet',wallet:'rekening',note:'Top up GoPay & ShopeePay',createdAt:2},
+        {id:'s_3',type:'transfer',amount:200000,date:day(2),fromWallet:'rekening',toWallet:'tunai',wallet:'rekening',note:'Tarik tunai ATM buat jajan',createdAt:3},
+        {id:'s_4',type:'expense',amount:450000,date:day(3),categoryId:'cat_kos',wallet:'rekening',note:'Bayar kos & patungan WiFi',createdAt:4},
+        {id:'s_5',type:'transfer',amount:200000,date:day(3),fromWallet:'rekening',toWallet:'tabungan',wallet:'rekening',note:'Nabung dana darurat',createdAt:5},
         {id:'s_6',type:'expense',amount:28000,date:yest,categoryId:'cat_kuliah',wallet:'tunai',note:'Print makalah & jilid laporan',createdAt:6},
         {id:'s_7',type:'expense',amount:22000,date:yest,categoryId:'cat_hiburan',wallet:'ewallet',note:'Kopi susu sambil nugas',createdAt:7},
         {id:'s_8',type:'expense',amount:15000,date:today,categoryId:'cat_makan',wallet:'tunai',note:'Nasi ayam geprek + es teh',createdAt:8},
         {id:'s_9',type:'expense',amount:20000,date:today,categoryId:'cat_transport',wallet:'ewallet',note:'Isi bensin Pertalite',createdAt:9}
       ]};
+    if(adjust) appData.months[p].adjust=adjust;
     saveData(); renderAll(); toast('Data contoh mahasiswa berhasil dimuat!');
   });
 }
 function confirmResetData(){
   askConfirm('Hapus semua data?','Seluruh transaksi, anggaran, dan saldo dompet dihapus permanen.',()=>{
-    appData={months:{},wallets:{rekening:0,ewallet:0,tunai:0},
+    appData={months:{},wallets:normalizeWallets(),
       meta:{appName:APP_NAME,firstUsedAt:Date.now(),lastBackupDate:null}};
     saveData(); renderAll(); toast('Semua data telah dihapus.');
   });
@@ -1572,6 +1687,17 @@ renderAll();
 updateConn();
 if(deferredInstallPrompt) $('installBtn').classList.remove('hidden');
 registerSW();
+let seenMonth=currentMonth(), seenLock=isLocked(seenMonth);
+function checkRollover(){
+  const now=currentMonth();
+  if(now!==seenMonth){
+    if(activeMonth===seenMonth) activeMonth=now;
+    seenMonth=now; seenLock=isLocked(now); renderAll();
+    toast('Bulan baru! Saldo dompet dan tabungan sudah dibawa otomatis.');
+  }else if(isLocked(now)!==seenLock){ seenLock=!seenLock; renderAll(); }
+}
+setInterval(checkRollover,15000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkRollover(); });
 </script>
 </body>
 </html>
