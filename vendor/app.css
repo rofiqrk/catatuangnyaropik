@@ -372,3 +372,15 @@ div.card.empty::before{content:"";display:block;width:40px;height:40px;margin:0 
 :root[data-theme="dark"] .sheet{border-top:1px solid var(--line)}
 @media (max-width:360px){#transferSection .two{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:360px){.insight .box{padding:11px 9px}.insight b{font-size:13.5px}}
+
+/* v33: utang, piutang, investasi, navigasi 6 tab */
+.item{padding:13px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.itemtop{display:flex;justify-content:space-between;gap:10px;font-size:14px;overflow-wrap:anywhere}
+.item small{display:block;color:var(--muted);font-size:12px;font-weight:500;margin-top:2px}
+.itemacts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:9px}
+.itemacts .spacer{flex:1}
+.nav{gap:2px;padding-left:8px;padding-right:8px}
+.nav button{padding-left:2px;padding-right:2px;font-size:12px}
+.nav button.on{gap:6px}
+@media (max-width:360px){.nav button svg{width:20px;height:20px}.nav button.on{gap:4px;font-size:11px}}
